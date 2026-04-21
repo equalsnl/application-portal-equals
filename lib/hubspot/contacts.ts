@@ -1,0 +1,84 @@
+import { hubspotFetch } from './client'
+import { HubSpotContact } from '@/lib/types'
+
+interface RawContact {
+  id: string
+  properties: {
+    firstname: string
+    lastname: string
+    email: string
+    zip: string
+  }
+}
+
+function mapContact(raw: RawContact): HubSpotContact {
+  return {
+    id: raw.id,
+    firstName: raw.properties.firstname,
+    lastName: raw.properties.lastname,
+    email: raw.properties.email,
+    postalCode: raw.properties.zip,
+  }
+}
+
+export async function findContactByEmail(
+  email: string
+): Promise<HubSpotContact | null> {
+  const res = await hubspotFetch<{ results: RawContact[] }>(
+    '/crm/v3/objects/contacts/search',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        filterGroups: [{
+          filters: [{ propertyName: 'email', operator: 'EQ', value: email }],
+        }],
+        properties: ['firstname', 'lastname', 'email', 'zip'],
+        limit: 1,
+      }),
+    }
+  )
+  if (res.results.length === 0) return null
+  return mapContact(res.results[0])
+}
+
+export async function createContact(data: {
+  firstName: string
+  lastName: string
+  email: string
+  postalCode: string
+}): Promise<HubSpotContact> {
+  const raw = await hubspotFetch<RawContact>('/crm/v3/objects/contacts', {
+    method: 'POST',
+    body: JSON.stringify({
+      properties: {
+        firstname: data.firstName,
+        lastname: data.lastName,
+        email: data.email,
+        zip: data.postalCode,
+      },
+    }),
+  })
+  return mapContact(raw)
+}
+
+export async function updateContact(
+  contactId: string,
+  data: Partial<{ firstName: string; lastName: string; postalCode: string }>
+): Promise<void> {
+  const properties: Record<string, string> = {}
+  if (data.firstName) properties.firstname = data.firstName
+  if (data.lastName) properties.lastname = data.lastName
+  if (data.postalCode) properties.zip = data.postalCode
+
+  await hubspotFetch(`/crm/v3/objects/contacts/${contactId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ properties }),
+  })
+}
+
+export async function getContact(contactId: string): Promise<HubSpotContact> {
+  const raw = await hubspotFetch<RawContact>(
+    `/crm/v3/objects/contacts/${contactId}?properties=firstname,lastname,email,zip`
+  )
+  return mapContact(raw)
+}
