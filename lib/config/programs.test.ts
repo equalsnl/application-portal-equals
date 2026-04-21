@@ -9,6 +9,7 @@ describe('getProgramConfig', () => {
   })
 
   it('throws for an unknown slug', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     expect(() => getProgramConfig('unknown-program' as any)).toThrow()
   })
 

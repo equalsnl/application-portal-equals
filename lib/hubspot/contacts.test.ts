@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { findContactByEmail, createContact, updateContact } from './contacts'
+import { findContactByEmail, createContact } from './contacts'
 
 vi.mock('./client', () => ({
   hubspotFetch: vi.fn(),
