@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -13,7 +14,18 @@ export default function RootLayout({
 }) {
   return (
     <html lang="nl">
-      <body className="bg-white text-gray-900 antialiased">
+      <body className="min-h-screen antialiased" style={{ backgroundColor: 'var(--eq-paper)', color: 'var(--eq-blue)', fontFamily: 'var(--font-sans)' }}>
+        <header className="px-6 py-5 border-b" style={{ borderColor: 'var(--eq-line)', backgroundColor: 'var(--eq-paper)' }}>
+          <a href="https://equals.nl">
+            <Image
+              src="/assets/equals-logo-blue.png"
+              alt="Equals"
+              width={100}
+              height={32}
+              priority
+            />
+          </a>
+        </header>
         {children}
       </body>
     </html>

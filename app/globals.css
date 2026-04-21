@@ -18,8 +18,44 @@
   font-display: swap;
 }
 
+:root {
+  --eq-blue:       #1F18C0;
+  --eq-white:      #FFFFFF;
+  --eq-yellow:     #FEE937;
+  --eq-blue-deep:  #17129A;
+  --eq-blue-soft:  #E7E6F9;
+  --eq-paper:      #F4F1EA;
+  --eq-cream:      #ECE6D8;
+  --eq-line:       #D8D3C2;
+  --eq-line-cool:  #CFCDE9;
+
+  --font-serif: 'Tiempos Headline', Georgia, serif;
+  --font-sans:  'BB Casual', -apple-system, system-ui, sans-serif;
+}
+
 @layer base {
-  h1, h2, h3 {
-    font-family: 'Tiempos Headline', Georgia, serif;
+  html, body {
+    background-color: var(--eq-paper);
+    color: var(--eq-blue);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    color: var(--eq-blue);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  input, textarea, select {
+    font-family: var(--font-sans);
+    color: var(--eq-blue);
+  }
+
+  input::placeholder {
+    color: var(--eq-line-cool);
   }
 }
