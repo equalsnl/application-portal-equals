@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Tiempos Headline';
+  src: url('/assets/fonts/tiempos-headline-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BB Casual';
+  src: url('/assets/fonts/bb-casual.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  h1, h2, h3 {
+    font-family: 'Tiempos Headline', Georgia, serif;
+  }
+}
