@@ -58,4 +58,18 @@
   input::placeholder {
     color: var(--eq-line-cool);
   }
+
+  /* equals brand voice — lowercase everywhere */
+  h1, h2, h3, h4, p, span, a, label, button {
+    text-transform: lowercase;
+  }
+}
+
+/* italic first letter — equals signature heading treatment */
+.first-letter-italic::first-letter {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-synthesis: style;
+  -webkit-font-synthesis: style;
 }

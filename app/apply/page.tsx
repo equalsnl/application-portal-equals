@@ -28,9 +28,12 @@ export default async function ApplyPage({ searchParams }: Props) {
 
   if (user) {
     return (
-      <main className="min-h-screen px-4 py-10 max-w-lg mx-auto">
-        <h1 className="text-2xl font-semibold mb-6">
-          Apply for {programConfig.name}
+      <main className="min-h-screen px-6 py-12 max-w-lg mx-auto">
+        <p className="eq-eyebrow mb-3" style={{ letterSpacing: '0.08em', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--eq-blue)' }}>
+          apply
+        </p>
+        <h1 className="first-letter-italic mb-8" style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.5rem, 5vw, 4rem)', lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--eq-blue)' }}>
+          {programConfig.name.toLowerCase()}.
         </h1>
         <HubSpotFormEmbed
           formId={programConfig.hubspotFormId}
@@ -41,12 +44,15 @@ export default async function ApplyPage({ searchParams }: Props) {
   }
 
   return (
-    <main className="min-h-screen px-4 py-10 max-w-lg mx-auto">
-      <h1 className="text-2xl font-semibold mb-2">
-        Apply for {programConfig.name}
+    <main className="min-h-screen px-6 py-12 max-w-lg mx-auto">
+      <p className="mb-3" style={{ letterSpacing: '0.08em', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--eq-blue)' }}>
+        apply
+      </p>
+      <h1 className="first-letter-italic mb-2" style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.5rem, 5vw, 4rem)', lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--eq-blue)' }}>
+        {programConfig.name.toLowerCase()}.
       </h1>
-      <p className="text-gray-600 mb-8">
-        Create an account to start your application.
+      <p className="mb-10" style={{ color: 'var(--eq-blue)', opacity: 0.65 }}>
+        create an account to start your application.
       </p>
       <SignUpClientWrapper programSlug={programSlug} />
     </main>

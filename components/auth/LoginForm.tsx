@@ -6,6 +6,20 @@ interface Props {
   onSuccess: () => void
 }
 
+const labelClass = "block mb-1"
+const labelStyle = { fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'var(--eq-blue)' }
+const inputStyle = {
+  width: '100%',
+  background: 'transparent',
+  border: 'none',
+  borderBottom: '1px solid var(--eq-line)',
+  outline: 'none',
+  padding: '6px 0',
+  fontSize: '1rem',
+  color: 'var(--eq-blue)',
+  fontFamily: 'var(--font-sans)',
+}
+
 export function LoginForm({ onSuccess }: Props) {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
@@ -33,25 +47,26 @@ export function LoginForm({ onSuccess }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-sm font-medium">Email</label>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <div>
+        <label htmlFor="email" className={labelClass} style={labelStyle}>email</label>
         <input
           id="email"
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="border rounded px-3 py-2 text-base"
+          style={inputStyle}
         />
       </div>
-      {error && <p className="text-red-600 text-sm">{error}</p>}
+      {error && <p className="text-sm" style={{ color: '#C0392B' }}>{error}</p>}
       <button
         type="submit"
         disabled={loading}
-        className="bg-black text-white rounded px-4 py-3 font-medium disabled:opacity-50"
+        className="w-full py-3 text-white font-medium rounded disabled:opacity-50 transition-colors"
+        style={{ backgroundColor: 'var(--eq-blue)', fontFamily: 'var(--font-sans)' }}
       >
-        {loading ? 'Sending link...' : 'Send login link'}
+        {loading ? 'sending link...' : 'send login link →'}
       </button>
     </form>
   )

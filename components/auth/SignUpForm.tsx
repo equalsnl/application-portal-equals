@@ -6,9 +6,19 @@ interface Props {
   onSuccess: () => void
 }
 
-const inputClass = "w-full px-3 py-2 text-base rounded border bg-white outline-none focus:ring-2 focus:ring-[#1F18C0] focus:border-[#1F18C0]"
-const labelClass = "text-sm font-medium"
-const inputStyle = { borderColor: 'var(--eq-line)', color: 'var(--eq-blue)' }
+const labelClass = "block mb-1"
+const labelStyle = { fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'var(--eq-blue)' }
+const inputStyle = {
+  width: '100%',
+  background: 'transparent',
+  border: 'none',
+  borderBottom: '1px solid var(--eq-line)',
+  outline: 'none',
+  padding: '6px 0',
+  fontSize: '1rem',
+  color: 'var(--eq-blue)',
+  fontFamily: 'var(--font-sans)',
+}
 
 export function SignUpForm({ programSlug: _programSlug, onSuccess }: Props) {
   const [form, setForm] = useState({
@@ -35,7 +45,7 @@ export function SignUpForm({ programSlug: _programSlug, onSuccess }: Props) {
     setLoading(false)
 
     if (!res.ok) {
-      setError(json.error ?? 'Something went wrong — please try again.')
+      setError(json.error ?? 'something went wrong — please try again.')
       return
     }
 
@@ -43,52 +53,48 @@ export function SignUpForm({ programSlug: _programSlug, onSuccess }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="firstName" className={labelClass}>First name</label>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <div>
+        <label htmlFor="firstName" className={labelClass} style={labelStyle}>first name</label>
         <input
           id="firstName"
           type="text"
           required
           value={form.firstName}
           onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
-          className={inputClass}
           style={inputStyle}
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="lastName" className={labelClass}>Last name</label>
+      <div>
+        <label htmlFor="lastName" className={labelClass} style={labelStyle}>last name</label>
         <input
           id="lastName"
           type="text"
           required
           value={form.lastName}
           onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
-          className={inputClass}
           style={inputStyle}
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="email" className={labelClass}>Email</label>
+      <div>
+        <label htmlFor="email" className={labelClass} style={labelStyle}>email</label>
         <input
           id="email"
           type="email"
           required
           value={form.email}
           onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-          className={inputClass}
           style={inputStyle}
         />
       </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="postalCode" className={labelClass}>Postal code</label>
+      <div>
+        <label htmlFor="postalCode" className={labelClass} style={labelStyle}>postal code</label>
         <input
           id="postalCode"
           type="text"
           required
           value={form.postalCode}
           onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
-          className={inputClass}
           style={inputStyle}
         />
       </div>
@@ -96,10 +102,10 @@ export function SignUpForm({ programSlug: _programSlug, onSuccess }: Props) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full px-4 py-3 text-white font-medium rounded disabled:opacity-50 transition-colors"
-        style={{ backgroundColor: 'var(--eq-blue)' }}
+        className="w-full py-3 text-white font-medium rounded disabled:opacity-50 transition-colors"
+        style={{ backgroundColor: 'var(--eq-blue)', fontFamily: 'var(--font-sans)' }}
       >
-        {loading ? 'Sending...' : 'Create account'}
+        {loading ? 'sending...' : 'create account →'}
       </button>
     </form>
   )

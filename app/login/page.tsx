@@ -7,17 +7,22 @@ export default function LoginPage() {
 
   if (sent) {
     return (
-      <main className="min-h-screen px-4 py-10 max-w-lg mx-auto">
-        <p className="text-green-700">
-          Check your inbox — we have sent you a login link.
+      <main className="min-h-screen px-6 py-12 max-w-lg mx-auto">
+        <p style={{ color: 'var(--eq-blue)' }}>
+          check your inbox — we have sent you a login link.
         </p>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen px-4 py-10 max-w-lg mx-auto">
-      <h1 className="text-2xl font-semibold mb-8">Log in to your portal</h1>
+    <main className="min-h-screen px-6 py-12 max-w-lg mx-auto">
+      <p className="mb-3" style={{ letterSpacing: '0.08em', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--eq-blue)' }}>
+        welcome back
+      </p>
+      <h1 className="first-letter-italic mb-10" style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.5rem, 5vw, 4rem)', lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--eq-blue)' }}>
+        log in.
+      </h1>
       <LoginForm onSuccess={() => setSent(true)} />
     </main>
   )
