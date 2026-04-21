@@ -6,7 +6,7 @@ interface Props {
   onSuccess: () => void
 }
 
-export function SignUpForm({ programSlug, onSuccess }: Props) {
+export function SignUpForm({ programSlug: _programSlug, onSuccess }: Props) {
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
