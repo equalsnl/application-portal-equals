@@ -82,3 +82,28 @@ export async function getContact(contactId: string): Promise<HubSpotContact> {
   )
   return mapContact(raw)
 }
+
+/** Fetch extra contact properties (for application form fields). */
+export async function getContactProperties(
+  contactId: string,
+  propertyNames: string[]
+): Promise<Record<string, string>> {
+  if (propertyNames.length === 0) return {}
+
+  const qs = propertyNames.map((p) => `properties=${encodeURIComponent(p)}`).join('&')
+  const raw = await hubspotFetch<{ id: string; properties: Record<string, string> }>(
+    `/crm/v3/objects/contacts/${contactId}?${qs}`
+  )
+  return raw.properties ?? {}
+}
+
+/** Update arbitrary contact properties (for application form saves). */
+export async function updateContactProperties(
+  contactId: string,
+  properties: Record<string, string>
+): Promise<void> {
+  await hubspotFetch(`/crm/v3/objects/contacts/${contactId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ properties }),
+  })
+}

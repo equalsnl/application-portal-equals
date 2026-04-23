@@ -1,12 +1,13 @@
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { getContact } from '@/lib/hubspot/contacts'
+import { getContact, getContactProperties } from '@/lib/hubspot/contacts'
+import { getFormFields } from '@/lib/hubspot/forms'
 import { getProgramConfig } from '@/lib/config/programs'
 import { MatchProgress } from '@/components/dashboard/MatchProgress'
 import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
 import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
-import { ProfileForm } from '@/components/dashboard/ProfileForm'
+import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
 import type { ProgramSlug } from '@/lib/types'
 
 interface Props {
@@ -33,13 +34,19 @@ export default async function ApplicationDetailPage({ params }: Props) {
 
   if (!profile) redirect('/dashboard')
 
-  const [deals, contact] = await Promise.all([
+  // Fetch form field definitions + contact data in parallel
+  const [deals, contact, formFields] = await Promise.all([
     getDealsForContact(profile.hubspot_contact_id),
     getContact(profile.hubspot_contact_id),
+    getFormFields(programConfig.hubspotFormId).catch(() => []),
   ])
 
   const deal = deals.find((d) => d.program === params.program)
   if (!deal) redirect('/dashboard')
+
+  // Fetch current values for the form-specific properties
+  const fieldNames = formFields.map((f) => f.name)
+  const fieldValues = await getContactProperties(profile.hubspot_contact_id, fieldNames).catch(() => ({}))
 
   const showAssessment = !!deal.brainsFirstUrl
 
@@ -61,8 +68,14 @@ export default async function ApplicationDetailPage({ params }: Props) {
         <MatchProgress stageDisplay={deal.stageDisplay} />
 
         <section>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>your profile</h2>
-          <ProfileForm contact={contact} />
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
+            your application
+          </h2>
+          <ApplicationFields
+            contactId={profile.hubspot_contact_id}
+            fields={formFields}
+            values={fieldValues}
+          />
         </section>
       </div>
     </main>

@@ -20,27 +20,6 @@ const IconList = () => (
   </svg>
 )
 
-const IconCal = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-    <rect x="3" y="4" width="18" height="18" rx="2"/>
-    <path d="M16 2v4M8 2v4M3 10h18"/>
-  </svg>
-)
-
-const IconCard = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-    <rect x="2" y="5" width="20" height="14" rx="2"/>
-    <path d="M2 10h20"/>
-  </svg>
-)
-
-const IconMail = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-    <rect x="2" y="4" width="20" height="16" rx="2"/>
-    <path d="m22 6-10 7L2 6"/>
-  </svg>
-)
-
 const IconUser = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -62,10 +41,7 @@ export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) 
   const navItems = [
     { href: '/dashboard', label: 'overview', icon: <IconHome /> },
     { href: applicationHref, label: 'my application', icon: <IconList /> },
-    { href: '/dashboard', label: 'interview', icon: <IconCal />, placeholder: true },
-    { href: '/dashboard', label: 'enrolment', icon: <IconCard />, placeholder: true },
-    { href: '/dashboard', label: 'messages', icon: <IconMail />, placeholder: true },
-    { href: '/dashboard', label: 'profile', icon: <IconUser />, placeholder: true },
+    { href: '/dashboard/profile', label: 'profile', icon: <IconUser /> },
   ]
 
   return (
@@ -86,11 +62,9 @@ export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) 
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 20 }}>
         {navItems.map((item) => {
-          const isActive = item.placeholder
-            ? false
-            : item.href === '/dashboard'
-              ? pathname === '/dashboard'
-              : pathname.startsWith(item.href)
+          const isActive = item.href === '/dashboard'
+            ? pathname === '/dashboard'
+            : pathname.startsWith(item.href)
 
           return (
             <Link
