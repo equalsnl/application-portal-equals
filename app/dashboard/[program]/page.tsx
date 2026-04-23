@@ -35,10 +35,13 @@ export default async function ApplicationDetailPage({ params }: Props) {
   if (!profile) redirect('/dashboard')
 
   // Fetch form field definitions + contact data in parallel
-  const [deals, formFields] = await Promise.all([
+  const [deals, formFieldsResult] = await Promise.all([
     getDealsForContact(profile.hubspot_contact_id),
-    getFormFields(programConfig.hubspotFormId).catch(() => []),
+    getFormFields(programConfig.hubspotFormId).then((f) => ({ ok: true as const, fields: f })).catch((err: unknown) => ({ ok: false as const, error: String(err) })),
   ])
+
+  const formFields = formFieldsResult.ok ? formFieldsResult.fields : []
+  const formFieldsError = formFieldsResult.ok ? null : formFieldsResult.error
 
   const deal = deals.find((d) => d.program === params.program)
   if (!deal) redirect('/dashboard')
@@ -70,11 +73,17 @@ export default async function ApplicationDetailPage({ params }: Props) {
           <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
             your application
           </h2>
-          <ApplicationFields
-            contactId={profile.hubspot_contact_id}
-            fields={formFields}
-            values={fieldValues}
-          />
+          {formFieldsError ? (
+            <p style={{ fontSize: 13, color: '#C0392B', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
+              could not load form fields: {formFieldsError}
+            </p>
+          ) : (
+            <ApplicationFields
+              contactId={profile.hubspot_contact_id}
+              fields={formFields}
+              values={fieldValues}
+            />
+          )}
         </section>
       </div>
     </main>

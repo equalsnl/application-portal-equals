@@ -27,7 +27,13 @@ interface RawForm {
 }
 
 export async function getFormFields(formId: string): Promise<FormField[]> {
-  const form = await hubspotFetch<RawForm>(`/marketing/v3/forms/${formId}`)
+  let form: RawForm
+  try {
+    form = await hubspotFetch<RawForm>(`/marketing/v3/forms/${formId}`)
+  } catch (err) {
+    console.error(`[getFormFields] failed for formId=${formId}:`, err)
+    throw err
+  }
 
   const fields: FormField[] = []
   for (const group of form.fieldGroups) {
