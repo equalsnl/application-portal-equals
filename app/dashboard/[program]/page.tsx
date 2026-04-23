@@ -1,7 +1,7 @@
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { getContact, getContactProperties } from '@/lib/hubspot/contacts'
+import { getContactProperties } from '@/lib/hubspot/contacts'
 import { getFormFields } from '@/lib/hubspot/forms'
 import { getProgramConfig } from '@/lib/config/programs'
 import { MatchProgress } from '@/components/dashboard/MatchProgress'
@@ -35,9 +35,8 @@ export default async function ApplicationDetailPage({ params }: Props) {
   if (!profile) redirect('/dashboard')
 
   // Fetch form field definitions + contact data in parallel
-  const [deals, contact, formFields] = await Promise.all([
+  const [deals, formFields] = await Promise.all([
     getDealsForContact(profile.hubspot_contact_id),
-    getContact(profile.hubspot_contact_id),
     getFormFields(programConfig.hubspotFormId).catch(() => []),
   ])
 
