@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
         forgot password.
       </h1>
       <p className="mb-10" style={{ color: 'var(--eq-blue)', opacity: 0.65 }}>
-        enter your email and we'll send you a reset link.
+        enter your email and we will send you a reset link.
       </p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <div>
