@@ -2,7 +2,7 @@
 
 ## Stack
 - Next.js 14 (App Router, TypeScript, Tailwind CSS)
-- Supabase (magic link auth)
+- Supabase (password auth)
 - HubSpot API (Professional plan)
 - Vitest + React Testing Library
 
@@ -28,3 +28,6 @@ Both `tsconfig.json` and `vitest.config.ts` use the same root-based alias. Do no
 
 ## Skills
 - Apply stop-slop writing rules from ~/.claude/skills/stop-slop/SKILL.md for all written content
+- Before committing or claiming work is done: apply .claude/skills/verification-before-completion/SKILL.md — run `npm run build` locally and confirm exit 0 before pushing
+- When completing a feature branch: apply .claude/skills/finishing-a-development-branch/SKILL.md
+- For all UI/UX work: apply .claude/skills/ui-ux-pro-max/SKILL.md
