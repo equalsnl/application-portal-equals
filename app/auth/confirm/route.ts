@@ -10,25 +10,26 @@ export async function GET(request: NextRequest) {
 
   const supabase = createClient()
 
-  // Magic link flow (token_hash + type)
+  // OTP flow (token_hash + type) — magic link or password recovery
   if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
-      type: type as 'magiclink' | 'email',
+      type: type as 'magiclink' | 'email' | 'recovery',
     })
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`)
+      const destination = type === 'recovery' ? '/auth/set-password' : next
+      return NextResponse.redirect(`${origin}${destination}`)
     }
   }
 
-  // OAuth / PKCE flow (code)
+  // PKCE flow (code) — OAuth or password recovery
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`)
+      const destination = type === 'recovery' ? '/auth/set-password' : next
+      return NextResponse.redirect(`${origin}${destination}`)
     }
   }
 
-  // Auth failed — send back to login
   return NextResponse.redirect(`${origin}/login`)
 }

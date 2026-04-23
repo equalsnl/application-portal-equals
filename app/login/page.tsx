@@ -10,6 +10,9 @@ export default function LoginPage() {
         log in.
       </h1>
       <LoginForm />
+      <p className="mt-6" style={{ fontSize: '0.85rem', color: 'var(--eq-blue)', opacity: 0.6 }}>
+        <a href="/forgot-password" style={{ textDecoration: 'underline' }}>forgot your password?</a>
+      </p>
     </main>
   )
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import { createClient } from '@/lib/supabase/server'
 import { LogoutButton } from '@/components/auth/LogoutButton'
 import './globals.css'
 
@@ -8,11 +9,14 @@ export const metadata: Metadata = {
   description: 'Track your Equals programme application',
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const supabase = createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
   return (
     <html lang="nl">
       <body className="min-h-screen antialiased" style={{ backgroundColor: 'var(--eq-paper)', color: 'var(--eq-blue)', fontFamily: 'var(--font-sans)' }}>
@@ -26,7 +30,7 @@ export default function RootLayout({
               priority
             />
           </a>
-          <LogoutButton />
+          {user && <LogoutButton />}
         </header>
         {children}
       </body>
