@@ -1,12 +1,9 @@
-// NOTE: Replace 'brainsfirst_url' with the real HubSpot deal property internal name.
-// Find it in HubSpot → Settings → Properties → Deal properties → select property → Internal name.
-
 import { hubspotFetch } from './client'
 import { ApplicationDeal, ProgramSlug } from '@/lib/types'
 import { getStageDisplay } from './stage-map'
 import { PROGRAMS } from '@/lib/config/programs'
 
-const BRAINSFIRST_PROPERTY = 'brainsfirst_url' // TODO: confirm real property name
+const BRAINSFIRST_PROPERTY = 'assessment_link'
 
 interface RawDeal {
   id: string
