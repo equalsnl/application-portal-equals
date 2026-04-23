@@ -41,7 +41,10 @@ const EXISTING_CONTACT = {
 }
 
 function mockSupabaseClient() {
-  const mockSignUp = vi.fn().mockResolvedValueOnce({ error: null })
+  const mockSignUp = vi.fn().mockResolvedValueOnce({
+    data: { user: { id: 'new-user-id' } },
+    error: null,
+  })
   const mockUpsert = vi.fn().mockResolvedValueOnce({ error: null })
   mockSupabase.mockReturnValueOnce({
     auth: { signUp: mockSignUp },

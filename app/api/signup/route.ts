@@ -36,30 +36,36 @@ export async function POST(req: Request) {
     await createDeal(contact.id, programConfig)
   }
 
-  // 3. Store contact ID in Supabase profiles (upsert — handles re-signups)
   const supabase = createClient()
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .upsert({ hubspot_contact_id: contact.id }, { onConflict: 'id' })
 
-  if (profileError) {
-    console.error('Profile upsert error:', profileError)
-    // Non-fatal — continue to send magic link
-  }
-
-  // 4. Create Supabase account (or sign in if account already exists)
-  const { error: signUpError } = await supabase.auth.signUp({ email, password })
+  // 3. Create Supabase account (or sign in if account already exists)
+  let userId: string
+  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({ email, password })
 
   if (signUpError) {
-    // If user already exists, sign them in instead
     if (signUpError.message.toLowerCase().includes('already registered')) {
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
-      if (signInError) {
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+      if (signInError || !signInData.user) {
         return NextResponse.json({ error: 'account already exists — check your password.' }, { status: 400 })
       }
+      userId = signInData.user.id
     } else {
       return NextResponse.json({ error: signUpError.message }, { status: 500 })
     }
+  } else if (!signUpData.user) {
+    return NextResponse.json({ error: 'failed to create account — please try again.' }, { status: 500 })
+  } else {
+    userId = signUpData.user.id
+  }
+
+  // 4. Store contact ID in Supabase profiles (upsert — handles re-signups)
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .upsert({ id: userId, hubspot_contact_id: contact.id }, { onConflict: 'id' })
+
+  if (profileError) {
+    console.error('Profile upsert error:', profileError)
+    // Non-fatal — session is active, user can still reach dashboard
   }
 
   return NextResponse.json({ success: true })
