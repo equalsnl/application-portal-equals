@@ -34,12 +34,21 @@
 }
 
 @layer base {
-  html, body {
+  html {
+    color: var(--eq-blue);
+    font-family: var(--font-sans);
+  }
+
+  body {
     background-color: var(--eq-paper);
     color: var(--eq-blue);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  header {
+    background: #fff;
   }
 
   h1, h2, h3, h4 {

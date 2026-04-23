@@ -19,18 +19,32 @@ export default async function RootLayout({
 
   return (
     <html lang="nl">
-      <body className="min-h-screen antialiased" style={{ backgroundColor: 'var(--eq-paper)', color: 'var(--eq-blue)', fontFamily: 'var(--font-sans)' }}>
-        <header className="px-6 py-5 border-b flex items-center justify-between" style={{ borderColor: 'var(--eq-line)', backgroundColor: 'var(--eq-paper)' }}>
-          <a href="https://equals.nl">
-            <Image
-              src="/assets/equals-logo-blue.png"
-              alt="Equals"
-              width={100}
-              height={32}
-              priority
-            />
-          </a>
-          {user && <LogoutButton />}
+      <body className="min-h-screen antialiased" style={{ color: 'var(--eq-blue)', fontFamily: 'var(--font-sans)' }}>
+        <header style={{ background: '#fff', borderBottom: '1px solid #E7E3D8', position: 'sticky', top: 0, zIndex: 40 }}>
+          {/* top strip */}
+          <div style={{ borderBottom: '1px solid #F1EEE4', height: 44, display: 'flex', alignItems: 'center' }}>
+            <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+              <nav style={{ display: 'flex', gap: 28 }}>
+                <a href="https://equals.nl" style={{ fontSize: 14, color: 'var(--eq-blue)', textDecoration: 'none' }}>equals memberclub</a>
+                <a href="https://equals.nl" style={{ fontSize: 14, color: 'var(--eq-blue)', textDecoration: 'none' }}>equals in tech</a>
+                <a href="https://equals.nl" style={{ fontSize: 14, color: 'var(--eq-blue)', textDecoration: 'none' }}>equals in entrepreneurship</a>
+              </nav>
+              <span style={{ fontSize: 14, color: 'var(--eq-blue)' }}>search</span>
+            </div>
+          </div>
+          {/* logo row */}
+          <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', height: 92, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <a href="https://equals.nl" style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <Image
+                src="/assets/equals-logo-blue.png"
+                alt="Equals"
+                width={100}
+                height={40}
+                priority
+              />
+            </a>
+            {user && <LogoutButton />}
+          </div>
         </header>
         {children}
       </body>

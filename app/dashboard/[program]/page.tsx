@@ -44,14 +44,16 @@ export default async function ApplicationDetailPage({ params }: Props) {
   const showAssessment = !!deal.brainsFirstUrl
 
   return (
-    <main className="min-h-screen px-4 py-10 max-w-lg mx-auto">
-      <a href="/dashboard" className="text-sm text-gray-500 mb-6 block">
-        Back to all applications
+    <main style={{ padding: '48px 48px 96px' }}>
+      <a href="/dashboard" style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, display: 'block', marginBottom: 24, textDecoration: 'none' }}>
+        ← back to overview
       </a>
 
-      <h1 className="text-2xl font-semibold mb-6">{programConfig.name}</h1>
+      <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 32 }}>
+        {programConfig.name.toLowerCase()}
+      </h1>
 
-      <div className="flex flex-col gap-6">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <NextActionPanel stageDisplay={deal.stageDisplay} />
 
         {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} />}
@@ -59,7 +61,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
         <MatchProgress stageDisplay={deal.stageDisplay} />
 
         <section>
-          <h2 className="text-lg font-semibold mb-4">Your profile</h2>
+          <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>your profile</h2>
           <ProfileForm contact={contact} />
         </section>
       </div>
