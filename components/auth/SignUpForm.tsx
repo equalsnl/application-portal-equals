@@ -25,6 +25,7 @@ export function SignUpForm({ programSlug, onSuccess }: Props) {
     firstName: '',
     lastName: '',
     email: '',
+    password: '',
     postalCode: '',
   })
   const [loading, setLoading] = useState(false)
@@ -88,6 +89,18 @@ export function SignUpForm({ programSlug, onSuccess }: Props) {
         />
       </div>
       <div>
+        <label htmlFor="password" className={labelClass} style={labelStyle}>password</label>
+        <input
+          id="password"
+          type="password"
+          required
+          minLength={8}
+          value={form.password}
+          onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+          style={inputStyle}
+        />
+      </div>
+      <div>
         <label htmlFor="postalCode" className={labelClass} style={labelStyle}>postal code</label>
         <input
           id="postalCode"
@@ -105,7 +118,7 @@ export function SignUpForm({ programSlug, onSuccess }: Props) {
         className="w-full py-3 text-white font-medium rounded disabled:opacity-50 transition-colors"
         style={{ backgroundColor: 'var(--eq-blue)', fontFamily: 'var(--font-sans)' }}
       >
-        {loading ? 'sending...' : 'create account →'}
+        {loading ? 'creating account...' : 'create account →'}
       </button>
     </form>
   )

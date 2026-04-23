@@ -27,6 +27,7 @@ const TEST_BODY = {
   firstName: 'Test',
   lastName: 'User',
   email: 'test@example.com',
+  password: 'testpassword123',
   postalCode: '1234AB',
   programSlug: 'equals-in-tech',
 }
@@ -40,14 +41,14 @@ const EXISTING_CONTACT = {
 }
 
 function mockSupabaseClient() {
-  const mockSignInWithOtp = vi.fn().mockResolvedValueOnce({ error: null })
+  const mockSignUp = vi.fn().mockResolvedValueOnce({ error: null })
   const mockUpsert = vi.fn().mockResolvedValueOnce({ error: null })
   mockSupabase.mockReturnValueOnce({
-    auth: { signInWithOtp: mockSignInWithOtp },
+    auth: { signUp: mockSignUp },
     from: () => ({ upsert: mockUpsert }),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } as any)
-  return { mockSignInWithOtp, mockUpsert }
+  return { mockSignUp, mockUpsert }
 }
 
 beforeEach(() => vi.clearAllMocks())
@@ -58,7 +59,7 @@ describe('POST /api/signup', () => {
     mockCreate.mockResolvedValueOnce({ id: 'new-contact-id', ...TEST_BODY })
     mockGetDeals.mockResolvedValueOnce([])
     mockCreateDeal.mockResolvedValueOnce('new-deal-id')
-    const { mockSignInWithOtp } = mockSupabaseClient()
+    const { mockSignUp } = mockSupabaseClient()
 
     const req = new Request('http://localhost/api/signup', {
       method: 'POST',
@@ -72,7 +73,7 @@ describe('POST /api/signup', () => {
     expect(json.success).toBe(true)
     expect(mockCreate).toHaveBeenCalledOnce()
     expect(mockCreateDeal).toHaveBeenCalledOnce()
-    expect(mockSignInWithOtp).toHaveBeenCalledOnce()
+    expect(mockSignUp).toHaveBeenCalledOnce()
   })
 
   it('links to existing contact and skips deal creation if deal already exists', async () => {

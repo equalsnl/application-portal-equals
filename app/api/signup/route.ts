@@ -7,9 +7,9 @@ import type { ProgramSlug } from '@/lib/types'
 
 export async function POST(req: Request) {
   const body = await req.json()
-  const { firstName, lastName, email, postalCode, programSlug } = body
+  const { firstName, lastName, email, password, postalCode, programSlug } = body
 
-  if (!firstName || !lastName || !email || !postalCode || !programSlug) {
+  if (!firstName || !lastName || !email || !password || !postalCode || !programSlug) {
     return NextResponse.json(
       { error: 'All fields are required' },
       { status: 400 }
@@ -47,16 +47,19 @@ export async function POST(req: Request) {
     // Non-fatal — continue to send magic link
   }
 
-  // 4. Send magic link
-  const { error: otpError } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/confirm`,
-    },
-  })
+  // 4. Create Supabase account (or sign in if account already exists)
+  const { error: signUpError } = await supabase.auth.signUp({ email, password })
 
-  if (otpError) {
-    return NextResponse.json({ error: otpError.message }, { status: 500 })
+  if (signUpError) {
+    // If user already exists, sign them in instead
+    if (signUpError.message.toLowerCase().includes('already registered')) {
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+      if (signInError) {
+        return NextResponse.json({ error: 'account already exists — check your password.' }, { status: 400 })
+      }
+    } else {
+      return NextResponse.json({ error: signUpError.message }, { status: 500 })
+    }
   }
 
   return NextResponse.json({ success: true })
