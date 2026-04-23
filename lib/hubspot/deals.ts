@@ -1,9 +1,44 @@
 import { hubspotFetch } from './client'
-import { ApplicationDeal, ProgramSlug } from '@/lib/types'
+import { ApplicationDeal, ProgramConfig, ProgramSlug } from '@/lib/types'
 import { getStageDisplay } from './stage-map'
 import { PROGRAMS } from '@/lib/config/programs'
 
 const BRAINSFIRST_PROPERTY = 'assessment_link'
+
+// Stage IDs for the initial "leads" stage per pipeline — deal lands here at signup.
+const LEADS_STAGE: Record<string, string> = {
+  '69622468':   '167800762',  // EiT: Nieuwe Lead
+  '52150743':   '2284291317', // Dutch IT: Leads
+  '412599797':  '2220476656', // Childcare: Leads
+  '1952197821': '2657348806', // Engineering: Leads
+}
+
+export async function createDeal(
+  contactId: string,
+  program: ProgramConfig
+): Promise<string> {
+  const stageId = LEADS_STAGE[program.hubspotPipelineId]
+  if (!stageId) throw new Error(`No leads stage configured for pipeline ${program.hubspotPipelineId}`)
+
+  const deal = await hubspotFetch<{ id: string }>('/crm/v3/objects/deals', {
+    method: 'POST',
+    body: JSON.stringify({
+      properties: {
+        dealname: `Portal application — ${program.name}`,
+        pipeline:  program.hubspotPipelineId,
+        dealstage: stageId,
+      },
+    }),
+  })
+
+  // Associate deal → contact
+  await hubspotFetch(
+    `/crm/v3/objects/deals/${deal.id}/associations/contacts/${contactId}/3`,
+    { method: 'PUT' }
+  )
+
+  return deal.id
+}
 
 interface RawDeal {
   id: string

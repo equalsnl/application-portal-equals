@@ -5,46 +5,64 @@ vi.mock('@/lib/hubspot/contacts', () => ({
   findContactByEmail: vi.fn(),
   createContact: vi.fn(),
 }))
+vi.mock('@/lib/hubspot/deals', () => ({
+  createDeal: vi.fn(),
+  getDealsForContact: vi.fn(),
+}))
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(),
 }))
 
 import { findContactByEmail, createContact } from '@/lib/hubspot/contacts'
+import { createDeal, getDealsForContact } from '@/lib/hubspot/deals'
 import { createClient } from '@/lib/supabase/server'
 
 const mockFind = vi.mocked(findContactByEmail)
 const mockCreate = vi.mocked(createContact)
+const mockCreateDeal = vi.mocked(createDeal)
+const mockGetDeals = vi.mocked(getDealsForContact)
 const mockSupabase = vi.mocked(createClient)
+
+const TEST_BODY = {
+  firstName: 'Test',
+  lastName: 'User',
+  email: 'test@example.com',
+  postalCode: '1234AB',
+  programSlug: 'equals-in-tech',
+}
+
+const EXISTING_CONTACT = {
+  id: 'existing-id',
+  firstName: 'Test',
+  lastName: 'User',
+  email: 'test@example.com',
+  postalCode: '1234AB',
+}
+
+function mockSupabaseClient() {
+  const mockSignInWithOtp = vi.fn().mockResolvedValueOnce({ error: null })
+  const mockUpsert = vi.fn().mockResolvedValueOnce({ error: null })
+  mockSupabase.mockReturnValueOnce({
+    auth: { signInWithOtp: mockSignInWithOtp },
+    from: () => ({ upsert: mockUpsert }),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } as any)
+  return { mockSignInWithOtp, mockUpsert }
+}
 
 beforeEach(() => vi.clearAllMocks())
 
 describe('POST /api/signup', () => {
-  it('creates a new HubSpot contact if none exists and sends magic link', async () => {
+  it('creates a new HubSpot contact and deal, then sends magic link', async () => {
     mockFind.mockResolvedValueOnce(null)
-    mockCreate.mockResolvedValueOnce({
-      id: 'new-contact-id',
-      firstName: 'Test',
-      lastName: 'User',
-      email: 'test@example.com',
-      postalCode: '1234AB',
-    })
-
-    const mockSignInWithOtp = vi.fn().mockResolvedValueOnce({ error: null })
-    const mockUpsert = vi.fn().mockResolvedValueOnce({ error: null })
-    mockSupabase.mockReturnValueOnce({
-      auth: { signInWithOtp: mockSignInWithOtp },
-      from: () => ({ upsert: mockUpsert }),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any)
+    mockCreate.mockResolvedValueOnce({ id: 'new-contact-id', ...TEST_BODY })
+    mockGetDeals.mockResolvedValueOnce([])
+    mockCreateDeal.mockResolvedValueOnce('new-deal-id')
+    const { mockSignInWithOtp } = mockSupabaseClient()
 
     const req = new Request('http://localhost/api/signup', {
       method: 'POST',
-      body: JSON.stringify({
-        firstName: 'Test',
-        lastName: 'User',
-        email: 'test@example.com',
-        postalCode: '1234AB',
-      }),
+      body: JSON.stringify(TEST_BODY),
     })
 
     const res = await POST(req)
@@ -53,39 +71,27 @@ describe('POST /api/signup', () => {
     expect(res.status).toBe(200)
     expect(json.success).toBe(true)
     expect(mockCreate).toHaveBeenCalledOnce()
+    expect(mockCreateDeal).toHaveBeenCalledOnce()
     expect(mockSignInWithOtp).toHaveBeenCalledOnce()
   })
 
-  it('links to existing HubSpot contact if email already exists', async () => {
-    mockFind.mockResolvedValueOnce({
-      id: 'existing-id',
-      firstName: 'Existing',
-      lastName: 'User',
-      email: 'existing@example.com',
-      postalCode: '5678CD',
-    })
-
-    const mockSignInWithOtp = vi.fn().mockResolvedValueOnce({ error: null })
-    const mockUpsert = vi.fn().mockResolvedValueOnce({ error: null })
-    mockSupabase.mockReturnValueOnce({
-      auth: { signInWithOtp: mockSignInWithOtp },
-      from: () => ({ upsert: mockUpsert }),
+  it('links to existing contact and skips deal creation if deal already exists', async () => {
+    mockFind.mockResolvedValueOnce(EXISTING_CONTACT)
+    mockGetDeals.mockResolvedValueOnce([
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any)
+      { id: 'deal-1', program: 'equals-in-tech' } as any,
+    ])
+    mockSupabaseClient()
 
     const req = new Request('http://localhost/api/signup', {
       method: 'POST',
-      body: JSON.stringify({
-        firstName: 'Existing',
-        lastName: 'User',
-        email: 'existing@example.com',
-        postalCode: '5678CD',
-      }),
+      body: JSON.stringify(TEST_BODY),
     })
 
     const res = await POST(req)
     expect(res.status).toBe(200)
     expect(mockCreate).not.toHaveBeenCalled()
+    expect(mockCreateDeal).not.toHaveBeenCalled()
   })
 
   it('returns 400 for missing fields', async () => {

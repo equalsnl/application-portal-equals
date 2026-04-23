@@ -11,6 +11,7 @@ declare global {
           formId: string
           target: string
           onFormSubmitted?: () => void
+        onFormReady?: () => void
         }) => void
       }
     }
@@ -41,6 +42,9 @@ export function HubSpotFormEmbed({
         portalId,
         formId,
         target: `#hs-form-${formId}`,
+        onFormSubmitted: () => {
+          window.location.href = '/dashboard'
+        },
       })
       formRendered.current = true
     }

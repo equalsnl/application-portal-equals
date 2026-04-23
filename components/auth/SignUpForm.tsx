@@ -20,7 +20,7 @@ const inputStyle = {
   fontFamily: 'var(--font-sans)',
 }
 
-export function SignUpForm({ programSlug: _programSlug, onSuccess }: Props) {
+export function SignUpForm({ programSlug, onSuccess }: Props) {
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -38,7 +38,7 @@ export function SignUpForm({ programSlug: _programSlug, onSuccess }: Props) {
     const res = await fetch('/api/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, programSlug }),
     })
 
     const json = await res.json()
