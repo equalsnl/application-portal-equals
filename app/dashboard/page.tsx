@@ -2,10 +2,13 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { getContact } from '@/lib/hubspot/contacts'
+import { getContact, getContactProperties } from '@/lib/hubspot/contacts'
+import { getFormFields, isFieldEditable } from '@/lib/hubspot/forms'
+import { getProgramConfig } from '@/lib/config/programs'
 import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
 import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
 import { StatusPill } from '@/components/dashboard/StatusPill'
+import type { ProgramSlug } from '@/lib/types'
 
 export default async function DashboardPage() {
   const supabase = createClient()
@@ -63,6 +66,26 @@ export default async function DashboardPage() {
   const deal = deals[0]
   const programName = deal.program.replace(/-/g, ' ')
 
+  // Check profile completeness — fetch form fields and current contact values
+  let isProfileIncomplete = false
+  try {
+    const programConfig = getProgramConfig(deal.program as ProgramSlug)
+    const formFields = await getFormFields(programConfig.hubspotFormId)
+    const requiredFields = formFields.filter((f) => f.required)
+    if (requiredFields.length > 0) {
+      const fieldValues = await getContactProperties(
+        profile.hubspot_contact_id,
+        requiredFields.map((f) => f.name)
+      )
+      isProfileIncomplete = requiredFields.some((f) => {
+        const value = fieldValues[f.name] ?? ''
+        return isFieldEditable(f, value) && (!value || value.trim() === '')
+      })
+    }
+  } catch {
+    // Non-critical — don't break the page if this fails
+  }
+
   return (
     <main style={{ padding: '48px 48px 96px' }}>
       {/* eyebrow + heading */}
@@ -75,6 +98,31 @@ export default async function DashboardPage() {
       >
         hi {firstName}.
       </h1>
+
+      {/* complete your profile banner */}
+      {isProfileIncomplete && (
+        <Link
+          href={`/dashboard/${deal.program}`}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '16px 24px',
+            marginBottom: 28,
+            background: '#FEE937',
+            color: 'var(--eq-blue)',
+            textDecoration: 'none',
+            fontSize: 14,
+            gap: 16,
+          }}
+        >
+          <span>
+            <strong style={{ fontWeight: 600 }}>your profile is incomplete.</strong>
+            {' '}filling in the missing fields helps us find the right match for you.
+          </span>
+          <span style={{ whiteSpace: 'nowrap', opacity: 0.75 }}>complete your profile →</span>
+        </Link>
+      )}
 
       {/* next step banner */}
       <NextStepBanner deal={deal} />

@@ -6,15 +6,47 @@ const ACCOUNT_FIELDS = new Set(['firstname', 'lastname', 'email', 'zip'])
 // File upload fields cannot be shown — HubSpot stores uploaded files as private documents
 const EXCLUDED_FIELD_TYPES = new Set(['file'])
 
+// Fields that are always editable regardless of whether they have a value
+const ALWAYS_EDITABLE = new Set([
+  'phone', 'mobilephone', 'phone_number',
+  'date_of_birth', 'birthdate', 'geboortedatum',
+  'zip', 'postal_code', 'postcode',
+])
+
 function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').trim()
 }
 
+function isLinkedInEditable(value: string): boolean {
+  if (!value || value.trim() === '') return true
+  const v = value.trim()
+  // Base URL with no username → still editable
+  if (v === 'https://www.linkedin.com/in/' || v === 'https://linkedin.com/in/') return true
+  // Has an actual username → locked
+  return !/linkedin\.com\/in\/.+/.test(v)
+}
+
+/** Determines whether a field can be edited by the applicant. */
+export function isFieldEditable(field: FormField, value: string): boolean {
+  const name = field.name.toLowerCase()
+  if (ALWAYS_EDITABLE.has(name)) return true
+  if (field.fieldType === 'date' || field.fieldType === 'phonenumber') return true
+  if (name.includes('linkedin')) return isLinkedInEditable(value)
+  // Empty fields are editable
+  return !value || value.trim() === ''
+}
+
 export interface FormField {
-  name: string        // HubSpot property name, e.g. "date_of_birth"
-  label: string       // Human-readable label from the form definition
-  fieldType: string   // "single_line_text" | "multi_line_text" | "dropdown" | "checkbox" | etc.
+  name: string
+  label: string
+  fieldType: string
   required: boolean
+  options?: { label: string; value: string }[]
+}
+
+interface RawOption {
+  label: string
+  value: string
 }
 
 interface RawField {
@@ -23,6 +55,7 @@ interface RawField {
   fieldType: string
   required: boolean
   hidden?: boolean
+  options?: RawOption[]
 }
 
 interface RawFieldGroup {
@@ -53,6 +86,7 @@ export async function getFormFields(formId: string): Promise<FormField[]> {
         label: stripHtml(f.label),
         fieldType: f.fieldType,
         required: f.required,
+        options: f.options?.map((o) => ({ label: o.label, value: o.value })),
       })
     }
   }

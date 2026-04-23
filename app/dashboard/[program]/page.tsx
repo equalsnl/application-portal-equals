@@ -8,6 +8,7 @@ import { MatchProgress } from '@/components/dashboard/MatchProgress'
 import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
 import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
 import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
+import { DenialView } from '@/components/dashboard/DenialView'
 import type { ProgramSlug } from '@/lib/types'
 
 interface Props {
@@ -34,23 +35,25 @@ export default async function ApplicationDetailPage({ params }: Props) {
 
   if (!profile) redirect('/dashboard')
 
-  // Fetch form field definitions + contact data in parallel
   const [deals, formFieldsResult] = await Promise.all([
     getDealsForContact(profile.hubspot_contact_id),
-    getFormFields(programConfig.hubspotFormId).then((f) => ({ ok: true as const, fields: f })).catch((err: unknown) => ({ ok: false as const, error: String(err) })),
+    getFormFields(programConfig.hubspotFormId)
+      .then((f) => ({ ok: true as const, fields: f }))
+      .catch((err: unknown) => ({ ok: false as const, error: String(err) })),
   ])
-
-  const formFields = formFieldsResult.ok ? formFieldsResult.fields : []
-  const formFieldsError = formFieldsResult.ok ? null : formFieldsResult.error
 
   const deal = deals.find((d) => d.program === params.program)
   if (!deal) redirect('/dashboard')
 
-  // Fetch current values for the form-specific properties
-  const fieldNames = formFields.map((f) => f.name)
-  const fieldValues = await getContactProperties(profile.hubspot_contact_id, fieldNames).catch(() => ({}))
+  const isDenied = !!deal.stageDisplay.denied
+  const formFields = formFieldsResult.ok ? formFieldsResult.fields : []
+  const formFieldsError = formFieldsResult.ok ? null : formFieldsResult.error
 
-  const showAssessment = !!deal.brainsFirstUrl
+  const fieldValues = !isDenied && formFields.length > 0
+    ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
+    : {}
+
+  const showAssessment = !isDenied && !!deal.brainsFirstUrl
 
   return (
     <main style={{ padding: '48px 48px 96px' }}>
@@ -62,30 +65,37 @@ export default async function ApplicationDetailPage({ params }: Props) {
         {programConfig.name.toLowerCase()}
       </h1>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <NextActionPanel stageDisplay={deal.stageDisplay} />
+      {isDenied ? (
+        <DenialView
+          currentProgram={params.program as ProgramSlug}
+          programName={programConfig.name.toLowerCase()}
+        />
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <NextActionPanel stageDisplay={deal.stageDisplay} />
 
-        {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} />}
+          {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} />}
 
-        <MatchProgress stageDisplay={deal.stageDisplay} />
+          <MatchProgress stageDisplay={deal.stageDisplay} />
 
-        <section>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
-            your application
-          </h2>
-          {formFieldsError ? (
-            <p style={{ fontSize: 13, color: '#C0392B', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
-              could not load form fields: {formFieldsError}
-            </p>
-          ) : (
-            <ApplicationFields
-              contactId={profile.hubspot_contact_id}
-              fields={formFields}
-              values={fieldValues}
-            />
-          )}
-        </section>
-      </div>
+          <section>
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
+              your application
+            </h2>
+            {formFieldsError ? (
+              <p style={{ fontSize: 13, color: '#C0392B', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
+                could not load form fields: {formFieldsError}
+              </p>
+            ) : (
+              <ApplicationFields
+                contactId={profile.hubspot_contact_id}
+                fields={formFields}
+                values={fieldValues}
+              />
+            )}
+          </section>
+        </div>
+      )}
     </main>
   )
 }

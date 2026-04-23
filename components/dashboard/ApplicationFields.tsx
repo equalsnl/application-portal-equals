@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { FormField } from '@/lib/hubspot/forms'
+import { isFieldEditable } from '@/lib/hubspot/forms'
 
 interface Props {
   contactId: string
@@ -9,13 +10,10 @@ interface Props {
   values: Record<string, string>
 }
 
-// These properties are always shown read-only even in edit mode
-const NON_EDITABLE = new Set(['email', 'hs_object_id', 'createdate', 'lastmodifieddate'])
-
-const labelStyle = {
+const labelStyle: React.CSSProperties = {
   fontSize: '0.7rem',
   letterSpacing: '0.1em',
-  textTransform: 'uppercase' as const,
+  textTransform: 'uppercase',
   color: 'var(--eq-blue)',
   opacity: 0.55,
   display: 'block',
@@ -42,6 +40,20 @@ const inputStyle: React.CSSProperties = {
   fontFamily: 'var(--font-sans)',
 }
 
+const selectStyle: React.CSSProperties = {
+  width: '100%',
+  background: 'transparent',
+  border: 'none',
+  borderBottom: '1px solid var(--eq-line)',
+  outline: 'none',
+  padding: '6px 0',
+  fontSize: '0.95rem',
+  color: 'var(--eq-blue)',
+  fontFamily: 'var(--font-sans)',
+  appearance: 'none',
+  cursor: 'pointer',
+}
+
 const textareaStyle: React.CSSProperties = {
   width: '100%',
   background: 'transparent',
@@ -57,6 +69,15 @@ const textareaStyle: React.CSSProperties = {
 
 function isWideField(field: FormField): boolean {
   return field.fieldType === 'multi_line_text' || field.fieldType === 'textarea'
+}
+
+function getDisplayValue(field: FormField, value: string): string {
+  if (!value || value.trim() === '') return '—'
+  if (field.options?.length) {
+    const opt = field.options.find((o) => o.value === value)
+    return opt?.label ?? value
+  }
+  return value
 }
 
 export function ApplicationFields({ contactId, fields, values }: Props) {
@@ -76,13 +97,16 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
     )
   }
 
+  const editableFields = fields.filter((f) => isFieldEditable(f, savedValues[f.name] ?? ''))
+  const hasEditable = editableFields.length > 0
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
     setError(null)
 
     const properties = Object.fromEntries(
-      Object.entries(form).filter(([key]) => !NON_EDITABLE.has(key))
+      editableFields.map((f) => [f.name, form[f.name] ?? ''])
     )
 
     const res = await fetch('/api/application-fields', {
@@ -96,7 +120,6 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
       setError('could not save — please try again.')
       return
     }
-
     setSavedValues(form)
     setEditing(false)
   }
@@ -117,18 +140,32 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
       }}>
         {fields.map((field) => {
           const wide = isWideField(field)
-          const locked = NON_EDITABLE.has(field.name)
-          const showReadOnly = !editing || locked
-          const displayValue = savedValues[field.name] || '—'
+          const editable = isFieldEditable(field, savedValues[field.name] ?? '')
+          const showInput = editing && editable
+          const displayValue = getDisplayValue(field, savedValues[field.name] ?? '')
 
           return (
             <div key={field.name} style={wide ? { gridColumn: '1 / -1' } : {}}>
-              <label style={labelStyle}>
-                {field.label.toLowerCase()}
-              </label>
+              <label style={labelStyle}>{field.label.toLowerCase()}</label>
 
-              {showReadOnly ? (
-                <div style={valueStyle}>{displayValue}</div>
+              {!showInput ? (
+                <div style={{
+                  ...valueStyle,
+                  opacity: editable ? 1 : 0.65,
+                }}>
+                  {displayValue}
+                </div>
+              ) : field.options?.length ? (
+                <select
+                  value={form[field.name] ?? ''}
+                  onChange={(e) => setForm((f) => ({ ...f, [field.name]: e.target.value }))}
+                  style={selectStyle}
+                >
+                  <option value="">— select —</option>
+                  {field.options.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
               ) : wide ? (
                 <textarea
                   value={form[field.name] ?? ''}
@@ -147,6 +184,17 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
           )
         })}
       </div>
+
+      {/* locked-field note */}
+      {editing && fields.some((f) => !isFieldEditable(f, savedValues[f.name] ?? '')) && (
+        <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.5, marginBottom: 20 }}>
+          some fields cannot be changed here — reach out to{' '}
+          <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>
+            admissions@equals.nl
+          </a>{' '}
+          if you need to update them.
+        </p>
+      )}
 
       {error && (
         <p style={{ color: '#C0392B', fontSize: 13, marginBottom: 16 }}>{error}</p>
@@ -187,7 +235,7 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
             cancel
           </button>
         </div>
-      ) : (
+      ) : hasEditable ? (
         <button
           type="button"
           onClick={() => setEditing(true)}
@@ -203,6 +251,13 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
         >
           edit details →
         </button>
+      ) : (
+        <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.5 }}>
+          need to update something?{' '}
+          <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>
+            contact admissions
+          </a>
+        </p>
       )}
     </form>
   )

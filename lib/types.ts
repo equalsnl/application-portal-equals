@@ -25,6 +25,7 @@ export interface StageDisplay {
   label: string
   nextAction: string
   matchPercent?: number
+  denied?: boolean
 }
 
 export interface ApplicationDeal {

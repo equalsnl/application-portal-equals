@@ -81,16 +81,16 @@ const STAGE_DISPLAY: Record<string, StageDisplay> = {
   '2657810628': { label: 'current student', nextAction: "you're currently in the programme — good luck!" },  // Engineering: Retention Program
 
   // ── not a match (denied) ──────────────────────────────────────────────────
-  '584092630':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // EiT: Lost
-  '394765285':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // EiT: Lager dan MBO-4
-  '1213004998': { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // EiT: Lager dan B2
-  '354724561':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // EiT: Mannen
-  '386695361':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // EiT: Unsubscribed
-  '396698590':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // EiT: Kickback kandidaat
-  '589141956':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // Dutch IT: Denied
-  '635379388':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // Childcare: Denied
-  '2657810630': { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // Engineering: Denied
-  '2893916367': { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now." },  // Engineering: Men
+  '584092630':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // EiT: Lost
+  '394765285':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // EiT: Lager dan MBO-4
+  '1213004998': { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // EiT: Lager dan B2
+  '354724561':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // EiT: Mannen
+  '386695361':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // EiT: Unsubscribed
+  '396698590':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // EiT: Kickback kandidaat
+  '589141956':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // Dutch IT: Denied
+  '635379388':  { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // Childcare: Denied
+  '2657810630': { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // Engineering: Denied
+  '2893916367': { label: 'not a match', nextAction: "unfortunately you're not a match for this programme right now.", denied: true },  // Engineering: Men
 
 }
 
