@@ -18,7 +18,7 @@ export default async function DashboardLayout({
     .eq('id', user.id)
     .single()
 
-  let firstName = 'there'
+  const firstName = 'there'
   let firstDealProgram: string | null = null
 
   if (profile) {

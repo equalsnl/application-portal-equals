@@ -54,7 +54,7 @@ const IconExt = () => (
   </svg>
 )
 
-export function DashboardSidebar({ firstName, programSlug }: Props) {
+export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) {
   const pathname = usePathname()
 
   const applicationHref = programSlug ? `/dashboard/${programSlug}` : '/dashboard'

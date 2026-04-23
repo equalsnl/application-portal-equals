@@ -40,10 +40,9 @@ export function ApplicationTimeline({ stageId }: Props) {
         const isFuture = i > resolvedIndex
 
         let dotBg = '#fff'
-        let dotBorderOpacity = '1'
-        let dotBorderColor = 'var(--eq-blue)'
         if (isDone) dotBg = 'var(--eq-blue)'
         if (isCurrent) dotBg = '#FEE937'
+        const dotBorderColor = 'var(--eq-blue)'
 
         return (
           <div
