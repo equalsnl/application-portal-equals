@@ -24,7 +24,7 @@ export interface HubSpotContact {
 export interface StageDisplay {
   label: string
   nextAction: string
-  subState?: 'missing-info' | 'talentpool' | 'not-a-fit' | 'offer'
+  matchPercent?: number
 }
 
 export interface ApplicationDeal {

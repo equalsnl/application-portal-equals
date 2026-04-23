@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContact } from '@/lib/hubspot/contacts'
 import { getProgramConfig } from '@/lib/config/programs'
-import { ProgressTracker } from '@/components/dashboard/ProgressTracker'
+import { MatchProgress } from '@/components/dashboard/MatchProgress'
 import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
 import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
 import { ProfileForm } from '@/components/dashboard/ProfileForm'
@@ -41,8 +41,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
   const deal = deals.find((d) => d.program === params.program)
   if (!deal) redirect('/dashboard')
 
-  const showAssessment =
-    deal.stageId === 'complete_assessment' && deal.brainsFirstUrl
+  const showAssessment = !!deal.brainsFirstUrl
 
   return (
     <main className="min-h-screen px-4 py-10 max-w-lg mx-auto">
@@ -57,10 +56,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
 
         {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} />}
 
-        <section>
-          <h2 className="text-lg font-semibold mb-4">Progress</h2>
-          <ProgressTracker currentStageId={deal.stageId} />
-        </section>
+        <MatchProgress stageDisplay={deal.stageDisplay} />
 
         <section>
           <h2 className="text-lg font-semibold mb-4">Your profile</h2>

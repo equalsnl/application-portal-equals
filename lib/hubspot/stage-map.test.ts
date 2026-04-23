@@ -1,23 +1,37 @@
 import { describe, it, expect } from 'vitest'
-import { getStageDisplay, ORDERED_STAGES } from './stage-map'
+import { getStageDisplay } from './stage-map'
 
 describe('getStageDisplay', () => {
-  it('returns label and nextAction for a known stage', () => {
-    const display = getStageDisplay('application_submitted')
-    expect(display.label).toBe('Application submitted')
+  it('returns the correct label for a known stage ID', () => {
+    const display = getStageDisplay('167800762') // EiT: Nieuwe Lead
+    expect(display.label).toBe('application received')
     expect(display.nextAction).toBeTruthy()
   })
 
-  it('returns a fallback for an unknown stage', () => {
-    const display = getStageDisplay('unknown_stage_xyz')
-    expect(display.label).toBeTruthy()
+  it('returns matchPercent for talentpool stages', () => {
+    const display = getStageDisplay('3466585319') // EiT: FF Talentpool
+    expect(display.matchPercent).toBe(50)
   })
-})
 
-describe('ORDERED_STAGES', () => {
-  it('contains all expected stages in order', () => {
-    const labels = ORDERED_STAGES.map((s) => s.stageId)
-    expect(labels).toContain('account_created')
-    expect(labels).toContain('start_class')
+  it('returns matchPercent 70 for employer talentpool stages', () => {
+    const display = getStageDisplay('3466585320') // EiT: Brunel
+    expect(display.matchPercent).toBe(70)
+  })
+
+  it('returns matchPercent 90 for approved stages', () => {
+    const display = getStageDisplay('331979764') // EiT: Contract tekenen werkgever
+    expect(display.matchPercent).toBe(90)
+  })
+
+  it('returns a fallback for an unmapped internal stage ID', () => {
+    const display = getStageDisplay('999999999')
+    expect(display.label).toBeTruthy()
+    expect(display.nextAction).toBeTruthy()
+    expect(display.matchPercent).toBeUndefined()
+  })
+
+  it('marks denied stages correctly', () => {
+    const display = getStageDisplay('584092630') // EiT: Lost
+    expect(display.label).toBe('not a match')
   })
 })
