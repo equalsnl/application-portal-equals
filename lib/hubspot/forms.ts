@@ -41,6 +41,7 @@ export interface FormField {
   label: string
   fieldType: string
   required: boolean
+  helpText?: string
   options?: { label: string; value: string }[]
 }
 
@@ -55,6 +56,8 @@ interface RawField {
   fieldType: string
   required: boolean
   hidden?: boolean
+  helpText?: string
+  description?: string
   options?: RawOption[]
 }
 
@@ -86,6 +89,7 @@ export async function getFormFields(formId: string): Promise<FormField[]> {
         label: stripHtml(f.label),
         fieldType: f.fieldType,
         required: f.required,
+        helpText: f.helpText ?? f.description,
         options: f.options?.map((o) => ({ label: o.label, value: o.value })),
       })
     }

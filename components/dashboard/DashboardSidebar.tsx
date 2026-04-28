@@ -34,10 +34,10 @@ const IconExt = () => (
 )
 
 const CONTACT_EMAIL: Record<string, string> = {
-  'equals-in-tech':       'admissions@equals.nl',
-  'dutch-for-it':         'dutch@equals.nl',
+  'equals-in-tech':        'equalsintech@equals.nl',
+  'dutch-for-it':          'dutch@equals.nl',
   'dutch-for-engineering': 'dutch@equals.nl',
-  'dutch-for-childcare':  'dutch@equals.nl',
+  'dutch-for-childcare':   'dutch@equals.nl',
 }
 
 export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) {

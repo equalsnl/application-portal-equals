@@ -72,7 +72,9 @@ function isWideField(field: FormField): boolean {
 }
 
 function isDateField(field: FormField): boolean {
-  return field.fieldType === 'date'
+  if (field.fieldType === 'date' || field.fieldType === 'datepicker') return true
+  const name = field.name.toLowerCase()
+  return name === 'date_of_birth' || name === 'birthdate' || name === 'geboortedatum'
 }
 
 /** Convert a HubSpot date value (Unix ms timestamp or YYYY-MM-DD) to DD-MM-YYYY for display. */
@@ -207,7 +209,7 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
               ) : isDateField(field) ? (
                 <input
                   type="text"
-                  placeholder="DD-MM-YYYY"
+                  placeholder={field.helpText ?? 'DD-MM-YYYY'}
                   value={form[field.name] ?? ''}
                   onChange={(e) => setForm((f) => ({ ...f, [field.name]: e.target.value }))}
                   style={inputStyle}

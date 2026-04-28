@@ -9,7 +9,7 @@ export function SignUpClientWrapper({ programSlug }: Props) {
   return (
     <SignUpForm
       programSlug={programSlug}
-      onSuccess={() => { window.location.href = `/dashboard/${programSlug}` }}
+      onSuccess={() => { setTimeout(() => { window.location.href = `/dashboard/${programSlug}` }, 1500) }}
     />
   )
 }

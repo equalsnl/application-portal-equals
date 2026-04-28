@@ -95,7 +95,6 @@ export function NextStepBanner({ deal }: Props) {
           }}>
             {programName}
           </div>
-          <div style={{ opacity: 0.85 }}>ref · {deal.id.slice(-6)}</div>
           {deal.stageDisplay.matchPercent && (
             <div style={{ marginTop: 12 }}>
               <div style={{ opacity: 0.85, fontSize: 12, marginBottom: 6 }}>
