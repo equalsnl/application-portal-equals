@@ -123,7 +123,6 @@ export default async function ApplicationDetailPage({ params }: Props) {
                 portalId={portalId}
                 formId={programConfig.hubspotFormId}
                 email={user.email!}
-                onSubmitted={() => window.location.reload()}
               />
             ) : formFieldsError ? (
               <p style={{ fontSize: 13, color: '#C0392B', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>

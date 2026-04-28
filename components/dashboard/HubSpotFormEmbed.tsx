@@ -6,10 +6,9 @@ interface Props {
   portalId: string
   formId: string
   email: string
-  onSubmitted: () => void
 }
 
-export function HubSpotFormEmbed({ portalId, formId, email, onSubmitted }: Props) {
+export function HubSpotFormEmbed({ portalId, formId, email }: Props) {
   const uid = useId().replace(/:/g, '')
 
   useEffect(() => {
@@ -26,7 +25,9 @@ export function HubSpotFormEmbed({ portalId, formId, email, onSubmitted }: Props
         onFormReady($form: { find: (s: string) => { val: (v: string) => { trigger: (e: string) => void } } }) {
           $form.find('input[name="email"]').val(email).trigger('change')
         },
-        onFormSubmitted: onSubmitted,
+        onFormSubmitted() {
+          window.location.reload()
+        },
       })
     }
 
@@ -40,7 +41,7 @@ export function HubSpotFormEmbed({ portalId, formId, email, onSubmitted }: Props
       script.onload = mountForm
       document.head.appendChild(script)
     }
-  }, [portalId, formId, email, uid, onSubmitted])
+  }, [portalId, formId, email, uid])
 
   return (
     <div>
