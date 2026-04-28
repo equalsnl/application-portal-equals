@@ -11,7 +11,9 @@ export interface ProgramConfig {
   name: string
   hubspotFormId: string
   hubspotPipelineId: string
+  language: 'nl' | 'en'
   intakeBookingUrl?: string
+  screeningCallUrl?: string
 }
 
 export interface HubSpotContact {
@@ -28,6 +30,7 @@ export interface StageDisplay {
   matchPercent?: number
   denied?: boolean
   hasBooking?: boolean
+  hasScreeningCall?: boolean
 }
 
 export interface ApplicationDeal {

@@ -16,9 +16,15 @@ interface Props {
   params: { program: string }
 }
 
-const INCOMPLETE_STAGE: StageDisplay = {
+const INCOMPLETE_STAGE_EN: StageDisplay = {
   label: 'complete your profile',
   nextAction: 'your profile is not complete yet. we can only review your application once your profile is complete.',
+  matchPercent: 0,
+}
+
+const INCOMPLETE_STAGE_NL: StageDisplay = {
+  label: 'vul je profiel in',
+  nextAction: 'je profiel is nog niet compleet. we kunnen je aanmelding pas beoordelen zodra je profiel compleet is.',
   matchPercent: 0,
 }
 
@@ -73,13 +79,17 @@ export default async function ApplicationDetailPage({ params }: Props) {
     nextAction: deal.stageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
   }
 
+  const lang = programConfig.language
+  const incompleteStage = lang === 'nl' ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN
+  const activeStage = hasSubmittedForm ? stageDisplay : incompleteStage
+
   const showAssessment = !isDenied && !!deal.brainsFirstUrl
   const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 
   return (
     <main style={{ padding: '48px 48px 96px' }}>
       <a href="/dashboard" style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, display: 'block', marginBottom: 24, textDecoration: 'none' }}>
-        ← back to overview
+        {lang === 'nl' ? '← terug naar overzicht' : '← back to overview'}
       </a>
 
       <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 32 }}>
@@ -94,17 +104,19 @@ export default async function ApplicationDetailPage({ params }: Props) {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <NextActionPanel
-            stageDisplay={hasSubmittedForm ? stageDisplay : INCOMPLETE_STAGE}
+            stageDisplay={activeStage}
+            lang={lang}
             bookingUrl={stageDisplay.hasBooking ? programConfig.intakeBookingUrl : undefined}
+            screeningCallUrl={stageDisplay.hasScreeningCall ? programConfig.screeningCallUrl : undefined}
           />
 
           {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} />}
 
-          <MatchProgress stageDisplay={hasSubmittedForm ? stageDisplay : INCOMPLETE_STAGE} />
+          <MatchProgress stageDisplay={activeStage} />
 
           <section>
             <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
-              your application
+              {lang === 'nl' ? 'jouw aanmelding' : 'your application'}
             </h2>
             {!hasSubmittedForm && !formFieldsError && portalId ? (
               <HubSpotFormEmbed
