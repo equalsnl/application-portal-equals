@@ -25,7 +25,7 @@ export async function createDeal(
     method: 'POST',
     body: JSON.stringify({
       properties: {
-        dealname: `${contactName} — ${program.name}`,
+        dealname: contactName,
         pipeline:  program.hubspotPipelineId,
         dealstage: stageId,
       },
