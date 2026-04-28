@@ -7,8 +7,7 @@ import { getProgramConfig } from '@/lib/config/programs'
 import { MatchProgress } from '@/components/dashboard/MatchProgress'
 import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
 import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
-import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
-import { HubSpotFormEmbed } from '@/components/dashboard/HubSpotFormEmbed'
+import { ApplicationFormSection } from '@/components/dashboard/ApplicationFormSection'
 import { DenialView } from '@/components/dashboard/DenialView'
 import type { ProgramSlug } from '@/lib/types'
 
@@ -54,12 +53,6 @@ export default async function ApplicationDetailPage({ params }: Props) {
     ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
     : {}
 
-  // Show the HubSpot embed form if none of the application fields have been filled yet
-  const hasFilledForm = formFields.some((f) => {
-    const v = (fieldValues as Record<string, string>)[f.name]
-    return v && v.trim() !== ''
-  })
-
   const showAssessment = !isDenied && !!deal.brainsFirstUrl
   const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 
@@ -78,12 +71,6 @@ export default async function ApplicationDetailPage({ params }: Props) {
           currentProgram={params.program as ProgramSlug}
           programName={programConfig.name.toLowerCase()}
         />
-      ) : !hasFilledForm && !formFieldsError && portalId ? (
-        <HubSpotFormEmbed
-          portalId={portalId}
-          formId={programConfig.hubspotFormId}
-          email={user.email!}
-        />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <NextActionPanel stageDisplay={deal.stageDisplay} />
@@ -101,7 +88,10 @@ export default async function ApplicationDetailPage({ params }: Props) {
                 could not load form fields: {formFieldsError}
               </p>
             ) : (
-              <ApplicationFields
+              <ApplicationFormSection
+                portalId={portalId}
+                formId={programConfig.hubspotFormId}
+                email={user.email!}
                 contactId={profile.hubspot_contact_id}
                 fields={formFields}
                 values={fieldValues}
