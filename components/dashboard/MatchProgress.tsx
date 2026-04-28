@@ -5,9 +5,10 @@ interface Props {
 }
 
 const STEPS = [
-  { percent: 50, label: 'potential fit' },
-  { percent: 70, label: 'employer match' },
-  { percent: 90, label: 'offer received' },
+  { percent: 10,  label: 'applied' },
+  { percent: 30,  label: 'shortlisted' },
+  { percent: 60,  label: 'matched' },
+  { percent: 80,  label: 'offer' },
   { percent: 100, label: 'confirmed' },
 ]
 

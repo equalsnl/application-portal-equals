@@ -10,10 +10,16 @@ import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
 import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
 import { HubSpotFormEmbed } from '@/components/dashboard/HubSpotFormEmbed'
 import { DenialView } from '@/components/dashboard/DenialView'
-import type { ProgramSlug } from '@/lib/types'
+import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
 interface Props {
   params: { program: string }
+}
+
+const INCOMPLETE_STAGE: StageDisplay = {
+  label: 'complete your profile',
+  nextAction: 'your profile is not complete yet. we can only review your application once your profile is complete.',
+  matchPercent: 0,
 }
 
 export default async function ApplicationDetailPage({ params }: Props) {
@@ -61,6 +67,12 @@ export default async function ApplicationDetailPage({ params }: Props) {
     (f) => isFormSubmissionField(f) && values[f.name]?.trim()
   )
 
+  // Replace {programName} placeholder in stage text
+  const stageDisplay = {
+    ...deal.stageDisplay,
+    nextAction: deal.stageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
+  }
+
   const showAssessment = !isDenied && !!deal.brainsFirstUrl
   const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 
@@ -79,26 +91,29 @@ export default async function ApplicationDetailPage({ params }: Props) {
           currentProgram={params.program as ProgramSlug}
           programName={programConfig.name.toLowerCase()}
         />
-      ) : !hasSubmittedForm && !formFieldsError && portalId ? (
-        <HubSpotFormEmbed
-          portalId={portalId}
-          formId={programConfig.hubspotFormId}
-          email={user.email!}
-          onSubmitted={() => window.location.reload()}
-        />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <NextActionPanel stageDisplay={deal.stageDisplay} />
+          <NextActionPanel
+            stageDisplay={hasSubmittedForm ? stageDisplay : INCOMPLETE_STAGE}
+            bookingUrl={stageDisplay.hasBooking ? programConfig.intakeBookingUrl : undefined}
+          />
 
           {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} />}
 
-          <MatchProgress stageDisplay={deal.stageDisplay} />
+          <MatchProgress stageDisplay={hasSubmittedForm ? stageDisplay : INCOMPLETE_STAGE} />
 
           <section>
             <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
               your application
             </h2>
-            {formFieldsError ? (
+            {!hasSubmittedForm && !formFieldsError && portalId ? (
+              <HubSpotFormEmbed
+                portalId={portalId}
+                formId={programConfig.hubspotFormId}
+                email={user.email!}
+                onSubmitted={() => window.location.reload()}
+              />
+            ) : formFieldsError ? (
               <p style={{ fontSize: 13, color: '#C0392B', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
                 could not load form fields: {formFieldsError}
               </p>

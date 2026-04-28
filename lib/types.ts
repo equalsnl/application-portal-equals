@@ -11,6 +11,7 @@ export interface ProgramConfig {
   name: string
   hubspotFormId: string
   hubspotPipelineId: string
+  intakeBookingUrl?: string
 }
 
 export interface HubSpotContact {
@@ -26,6 +27,7 @@ export interface StageDisplay {
   nextAction: string
   matchPercent?: number
   denied?: boolean
+  hasBooking?: boolean
 }
 
 export interface ApplicationDeal {
