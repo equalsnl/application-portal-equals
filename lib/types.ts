@@ -2,9 +2,9 @@
 
 export type ProgramSlug =
   | 'equals-in-tech'
-  | 'dutch-for-it'
-  | 'dutch-for-engineering'
-  | 'dutch-for-childcare'
+  | 'dutch-it'
+  | 'engineering'
+  | 'childcare'
 
 export interface ProgramConfig {
   slug: ProgramSlug

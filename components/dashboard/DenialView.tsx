@@ -10,17 +10,17 @@ interface Props {
 
 const PROGRAMME_NAMES: Record<ProgramSlug, string> = {
   'equals-in-tech': 'equals in tech',
-  'dutch-for-it': 'dutch for it',
-  'dutch-for-engineering': 'dutch for engineering',
-  'dutch-for-childcare': 'dutch for childcare',
+  'dutch-it':       'dutch for it',
+  'engineering':    'dutch for engineering',
+  'childcare':      'dutch for childcare',
 }
 
 // Simple pairing: suggest the most related alternative programme
 const SUGGESTED_PROGRAMME: Record<ProgramSlug, ProgramSlug> = {
-  'equals-in-tech': 'dutch-for-it',
-  'dutch-for-it': 'equals-in-tech',
-  'dutch-for-engineering': 'dutch-for-childcare',
-  'dutch-for-childcare': 'dutch-for-engineering',
+  'equals-in-tech': 'dutch-it',
+  'dutch-it':       'equals-in-tech',
+  'engineering':    'childcare',
+  'childcare':      'engineering',
 }
 
 type View = 'default' | 'kept' | 'confirm-delete' | 'deleted'

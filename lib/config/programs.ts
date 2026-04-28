@@ -11,19 +11,19 @@ export const PROGRAMS: ProgramConfig[] = [
     hubspotPipelineId: '69622468',
   },
   {
-    slug: 'dutch-for-it',
+    slug: 'dutch-it',
     name: 'Dutch for IT',
     hubspotFormId: 'ab0d6090-5804-4b6b-8d1d-5789143cd0a0',
     hubspotPipelineId: '52150743',
   },
   {
-    slug: 'dutch-for-engineering',
+    slug: 'engineering',
     name: 'Dutch for Engineering',
     hubspotFormId: '37b7a6a3-3475-46f5-9a40-12d4043d05e0',
     hubspotPipelineId: '1952197821',
   },
   {
-    slug: 'dutch-for-childcare',
+    slug: 'childcare',
     name: 'Dutch for Childcare',
     hubspotFormId: 'fd5a8a3a-1e84-47ad-aa30-2b9048192f28',
     hubspotPipelineId: '412599797',
