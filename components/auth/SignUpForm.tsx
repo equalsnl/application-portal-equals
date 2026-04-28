@@ -36,21 +36,32 @@ export function SignUpForm({ programSlug, onSuccess }: Props) {
     setLoading(true)
     setError(null)
 
-    const res = await fetch('/api/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, programSlug }),
-    })
+    try {
+      const res = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, programSlug }),
+      })
 
-    const json = await res.json()
-    setLoading(false)
+      let json: { error?: string; success?: boolean } = {}
+      try {
+        json = await res.json()
+      } catch {
+        // Response wasn't JSON — server likely threw an unhandled error
+      }
 
-    if (!res.ok) {
-      setError(json.error ?? 'something went wrong — please try again.')
-      return
+      setLoading(false)
+
+      if (!res.ok) {
+        setError(json.error ?? `something went wrong (${res.status}) — please try again.`)
+        return
+      }
+
+      onSuccess()
+    } catch {
+      setLoading(false)
+      setError('could not reach the server — check your connection and try again.')
     }
-
-    onSuccess()
   }
 
   return (
