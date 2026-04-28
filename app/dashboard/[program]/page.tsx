@@ -2,12 +2,13 @@ import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContactProperties } from '@/lib/hubspot/contacts'
-import { getFormFields } from '@/lib/hubspot/forms'
+import { getFormFields, isFormSubmissionField } from '@/lib/hubspot/forms'
 import { getProgramConfig } from '@/lib/config/programs'
 import { MatchProgress } from '@/components/dashboard/MatchProgress'
 import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
 import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
-import { ApplicationFormSection } from '@/components/dashboard/ApplicationFormSection'
+import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
+import { HubSpotFormEmbed } from '@/components/dashboard/HubSpotFormEmbed'
 import { DenialView } from '@/components/dashboard/DenialView'
 import type { ProgramSlug } from '@/lib/types'
 
@@ -53,6 +54,13 @@ export default async function ApplicationDetailPage({ params }: Props) {
     ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
     : {}
 
+  // Form is considered submitted if any substantive field (not phone/birthdate/LinkedIn)
+  // has a value — these only get filled when the application form is actually submitted.
+  const values = fieldValues as Record<string, string>
+  const hasSubmittedForm = formFields.some(
+    (f) => isFormSubmissionField(f) && values[f.name]?.trim()
+  )
+
   const showAssessment = !isDenied && !!deal.brainsFirstUrl
   const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 
@@ -71,6 +79,13 @@ export default async function ApplicationDetailPage({ params }: Props) {
           currentProgram={params.program as ProgramSlug}
           programName={programConfig.name.toLowerCase()}
         />
+      ) : !hasSubmittedForm && !formFieldsError && portalId ? (
+        <HubSpotFormEmbed
+          portalId={portalId}
+          formId={programConfig.hubspotFormId}
+          email={user.email!}
+          onSubmitted={() => window.location.reload()}
+        />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <NextActionPanel stageDisplay={deal.stageDisplay} />
@@ -88,10 +103,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
                 could not load form fields: {formFieldsError}
               </p>
             ) : (
-              <ApplicationFormSection
-                portalId={portalId}
-                formId={programConfig.hubspotFormId}
-                email={user.email!}
+              <ApplicationFields
                 contactId={profile.hubspot_contact_id}
                 fields={formFields}
                 values={fieldValues}

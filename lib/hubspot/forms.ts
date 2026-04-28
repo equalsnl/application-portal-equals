@@ -26,6 +26,20 @@ function isLinkedInEditable(value: string): boolean {
   return !/linkedin\.com\/in\/.+/.test(v)
 }
 
+/**
+ * Returns true if a field value indicates the application form was actually submitted.
+ * Phone, birthdate and postal code can arrive from Meta ads without the form being filled —
+ * so we only count fields that go beyond basic contact info.
+ */
+export function isFormSubmissionField(field: FormField): boolean {
+  const name = field.name.toLowerCase()
+  if (ALWAYS_EDITABLE.has(name)) return false
+  if (field.fieldType === 'phonenumber') return false
+  // LinkedIn without a real profile doesn't count either
+  if (name.includes('linkedin')) return false
+  return true
+}
+
 /** Determines whether a field can be edited by the applicant. */
 export function isFieldEditable(field: FormField, value: string): boolean {
   const name = field.name.toLowerCase()
