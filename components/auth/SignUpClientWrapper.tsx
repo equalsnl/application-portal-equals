@@ -9,7 +9,7 @@ export function SignUpClientWrapper({ programSlug }: Props) {
   return (
     <SignUpForm
       programSlug={programSlug}
-      onSuccess={() => { window.location.href = '/dashboard' }}
+      onSuccess={() => { window.location.href = `/dashboard/${programSlug}` }}
     />
   )
 }

@@ -33,7 +33,8 @@ export async function POST(req: Request) {
   const existingDeals = await getDealsForContact(contact.id)
   const hasExistingDeal = existingDeals.some((d) => d.program === programSlug)
   if (!hasExistingDeal) {
-    await createDeal(contact.id, programConfig)
+    const contactName = `${contact.firstName ?? firstName} ${contact.lastName ?? lastName}`.trim()
+    await createDeal(contact.id, programConfig, contactName)
   }
 
   const supabase = createClient()

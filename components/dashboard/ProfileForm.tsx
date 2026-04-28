@@ -1,92 +1,206 @@
 'use client'
+
 import { useState } from 'react'
-import type { HubSpotContact } from '@/lib/types'
 
 interface Props {
-  contact: HubSpotContact
+  contactId: string
+  initialFirstName: string
+  initialLastName: string
+  initialPostalCode: string
+  email: string
 }
 
-export function ProfileForm({ contact }: Props) {
-  const [form, setForm] = useState({
-    firstName: contact.firstName,
-    lastName: contact.lastName,
-    postalCode: contact.postalCode,
+const labelStyle: React.CSSProperties = {
+  fontSize: '0.7rem',
+  letterSpacing: '0.1em',
+  textTransform: 'uppercase',
+  color: 'var(--eq-blue)',
+  opacity: 0.55,
+  display: 'block',
+  marginBottom: 6,
+}
+
+const valueStyle: React.CSSProperties = {
+  fontSize: '0.95rem',
+  color: 'var(--eq-blue)',
+  paddingBottom: 8,
+  borderBottom: '1px solid #E7E3D8',
+  minHeight: 30,
+}
+
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  background: 'transparent',
+  border: 'none',
+  borderBottom: '1px solid var(--eq-line)',
+  outline: 'none',
+  padding: '6px 0',
+  fontSize: '0.95rem',
+  color: 'var(--eq-blue)',
+  fontFamily: 'var(--font-sans)',
+}
+
+export function ProfileForm({
+  contactId,
+  initialFirstName,
+  initialLastName,
+  initialPostalCode,
+  email,
+}: Props) {
+  const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState({
+    firstName: initialFirstName,
+    lastName: initialLastName,
+    postalCode: initialPostalCode,
   })
+  const [form, setForm] = useState(saved)
   const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
     setError(null)
-    setSaved(false)
 
     const res = await fetch('/api/profile', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ contactId, ...form }),
     })
 
     setSaving(false)
     if (!res.ok) {
-      setError('Could not save changes — please try again.')
+      setError('could not save — please try again.')
       return
     }
-    setSaved(true)
+    setSaved(form)
+    setEditing(false)
+  }
+
+  function handleCancel() {
+    setForm(saved)
+    setError(null)
+    setEditing(false)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium">First name</label>
-        <input
-          type="text"
-          required
-          value={form.firstName}
-          onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
-          className="border rounded px-3 py-2 text-base"
-        />
+    <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '28px 40px', marginBottom: 32 }}>
+        <div>
+          <span style={labelStyle}>first name</span>
+          {editing ? (
+            <input
+              type="text"
+              required
+              value={form.firstName}
+              onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
+              style={inputStyle}
+            />
+          ) : (
+            <div style={valueStyle}>{saved.firstName || '—'}</div>
+          )}
+        </div>
+
+        <div>
+          <span style={labelStyle}>last name</span>
+          {editing ? (
+            <input
+              type="text"
+              required
+              value={form.lastName}
+              onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
+              style={inputStyle}
+            />
+          ) : (
+            <div style={valueStyle}>{saved.lastName || '—'}</div>
+          )}
+        </div>
+
+        <div>
+          <span style={labelStyle}>email</span>
+          <div style={{ ...valueStyle, opacity: 0.55 }}>{email}</div>
+        </div>
+
+        <div>
+          <span style={labelStyle}>postal code</span>
+          {editing ? (
+            <input
+              type="text"
+              value={form.postalCode}
+              onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
+              style={inputStyle}
+            />
+          ) : (
+            <div style={valueStyle}>{saved.postalCode || '—'}</div>
+          )}
+        </div>
       </div>
-      <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium">Last name</label>
-        <input
-          type="text"
-          required
-          value={form.lastName}
-          onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
-          className="border rounded px-3 py-2 text-base"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium">Email</label>
-        <input
-          type="email"
-          value={contact.email}
-          disabled
-          className="border rounded px-3 py-2 text-base bg-gray-50 text-gray-500 cursor-not-allowed"
-        />
-        <p className="text-xs text-gray-400">Email cannot be changed</p>
-      </div>
-      <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium">Postal code</label>
-        <input
-          type="text"
-          required
-          value={form.postalCode}
-          onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
-          className="border rounded px-3 py-2 text-base"
-        />
-      </div>
-      {error && <p className="text-red-600 text-sm">{error}</p>}
-      {saved && <p className="text-green-600 text-sm">Changes saved.</p>}
-      <button
-        type="submit"
-        disabled={saving}
-        className="bg-black text-white rounded px-4 py-3 font-medium disabled:opacity-50"
-      >
-        {saving ? 'Saving...' : 'Save changes'}
-      </button>
+
+      {editing && (
+        <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.5, marginBottom: 20 }}>
+          to update your email address, reach out to{' '}
+          <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>
+            admissions@equals.nl
+          </a>
+        </p>
+      )}
+
+      {error && (
+        <p style={{ color: '#C0392B', fontSize: 13, marginBottom: 16 }}>{error}</p>
+      )}
+
+      {editing ? (
+        <div style={{ display: 'flex', gap: 12 }}>
+          <button
+            type="submit"
+            disabled={saving}
+            style={{
+              padding: '11px 28px',
+              border: '1px solid var(--eq-blue)',
+              background: 'var(--eq-blue)',
+              color: '#fff',
+              fontSize: 14,
+              fontFamily: 'var(--font-sans)',
+              cursor: saving ? 'not-allowed' : 'pointer',
+              opacity: saving ? 0.6 : 1,
+            }}
+          >
+            {saving ? 'saving...' : 'save changes →'}
+          </button>
+          <button
+            type="button"
+            onClick={handleCancel}
+            style={{
+              padding: '11px 28px',
+              border: '1px solid var(--eq-blue)',
+              background: 'transparent',
+              color: 'var(--eq-blue)',
+              fontSize: 14,
+              fontFamily: 'var(--font-sans)',
+              cursor: 'pointer',
+              opacity: 0.7,
+            }}
+          >
+            cancel
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          style={{
+            padding: '11px 28px',
+            border: '1px solid var(--eq-blue)',
+            background: 'transparent',
+            color: 'var(--eq-blue)',
+            fontSize: 14,
+            fontFamily: 'var(--font-sans)',
+            cursor: 'pointer',
+          }}
+        >
+          edit profile →
+        </button>
+      )}
     </form>
   )
 }

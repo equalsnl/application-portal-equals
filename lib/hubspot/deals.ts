@@ -15,7 +15,8 @@ const LEADS_STAGE: Record<string, string> = {
 
 export async function createDeal(
   contactId: string,
-  program: ProgramConfig
+  program: ProgramConfig,
+  contactName: string,
 ): Promise<string> {
   const stageId = LEADS_STAGE[program.hubspotPipelineId]
   if (!stageId) throw new Error(`No leads stage configured for pipeline ${program.hubspotPipelineId}`)
@@ -24,7 +25,7 @@ export async function createDeal(
     method: 'POST',
     body: JSON.stringify({
       properties: {
-        dealname: `Portal application — ${program.name}`,
+        dealname: `${contactName} — ${program.name}`,
         pipeline:  program.hubspotPipelineId,
         dealstage: stageId,
       },

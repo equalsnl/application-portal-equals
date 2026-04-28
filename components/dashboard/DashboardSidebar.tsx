@@ -33,7 +33,15 @@ const IconExt = () => (
   </svg>
 )
 
+const CONTACT_EMAIL: Record<string, string> = {
+  'equals-in-tech':       'admissions@equals.nl',
+  'dutch-for-it':         'dutch@equals.nl',
+  'dutch-for-engineering': 'dutch@equals.nl',
+  'dutch-for-childcare':  'dutch@equals.nl',
+}
+
 export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) {
+  const contactEmail = programSlug ? (CONTACT_EMAIL[programSlug] ?? 'admissions@equals.nl') : 'admissions@equals.nl'
   const pathname = usePathname()
 
   const applicationHref = programSlug ? `/dashboard/${programSlug}` : '/dashboard'
@@ -107,6 +115,31 @@ export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) 
       >
         browse programmes <IconExt />
       </a>
+
+      <hr style={{ height: 1, background: '#E7E3D8', border: 0, margin: '28px 0' }} />
+
+      <div>
+        <p style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.55, marginBottom: 8 }}>
+          questions?
+        </p>
+        <p style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.75, lineHeight: 1.6 }}>
+          reach out and we will do our best to help.
+        </p>
+        <a
+          href={`mailto:${contactEmail}`}
+          style={{
+            display: 'inline-block',
+            marginTop: 8,
+            fontSize: 13,
+            color: 'var(--eq-blue)',
+            textDecoration: 'none',
+            borderBottom: '1px solid var(--eq-blue)',
+            opacity: 0.8,
+          }}
+        >
+          {contactEmail}
+        </a>
+      </div>
     </aside>
   )
 }

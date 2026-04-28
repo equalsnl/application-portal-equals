@@ -71,12 +71,42 @@ function isWideField(field: FormField): boolean {
   return field.fieldType === 'multi_line_text' || field.fieldType === 'textarea'
 }
 
+function isDateField(field: FormField): boolean {
+  return field.fieldType === 'date'
+}
+
+/** Convert a HubSpot date value (Unix ms timestamp or YYYY-MM-DD) to DD-MM-YYYY for display. */
+function formatDateDisplay(value: string): string {
+  if (!value || value.trim() === '') return '—'
+  // Unix timestamp in milliseconds
+  if (/^\d{10,13}$/.test(value.trim())) {
+    const d = new Date(parseInt(value))
+    return `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}`
+  }
+  // YYYY-MM-DD string
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    const [y, m, d] = value.split('-')
+    return `${d}-${m}-${y}`
+  }
+  return value
+}
+
+/** Parse a DD-MM-YYYY string back to a Unix ms timestamp for HubSpot. */
+function parseDateForHubSpot(ddmmyyyy: string): string {
+  const match = ddmmyyyy.match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/)
+  if (!match) return ddmmyyyy
+  const [, dd, mm, yyyy] = match
+  const date = new Date(Date.UTC(parseInt(yyyy), parseInt(mm) - 1, parseInt(dd)))
+  return String(date.getTime())
+}
+
 function getDisplayValue(field: FormField, value: string): string {
   if (!value || value.trim() === '') return '—'
   if (field.options?.length) {
     const opt = field.options.find((o) => o.value === value)
     return opt?.label ?? value
   }
+  if (isDateField(field)) return formatDateDisplay(value)
   return value
 }
 
@@ -85,7 +115,12 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
   const [savedValues, setSavedValues] = useState<Record<string, string>>(
     Object.fromEntries(fields.map((f) => [f.name, values[f.name] ?? '']))
   )
-  const [form, setForm] = useState<Record<string, string>>(savedValues)
+  const [form, setForm] = useState<Record<string, string>>(
+    Object.fromEntries(fields.map((f) => {
+      const raw = values[f.name] ?? ''
+      return [f.name, isDateField(f) && raw ? formatDateDisplay(raw) : raw]
+    }))
+  )
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -106,7 +141,10 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
     setError(null)
 
     const properties = Object.fromEntries(
-      editableFields.map((f) => [f.name, form[f.name] ?? ''])
+      editableFields.map((f) => {
+        const value = form[f.name] ?? ''
+        return [f.name, isDateField(f) && value ? parseDateForHubSpot(value) : value]
+      })
     )
 
     const res = await fetch('/api/application-fields', {
@@ -166,6 +204,14 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
                     <option key={o.value} value={o.value}>{o.label}</option>
                   ))}
                 </select>
+              ) : isDateField(field) ? (
+                <input
+                  type="text"
+                  placeholder="DD-MM-YYYY"
+                  value={form[field.name] ?? ''}
+                  onChange={(e) => setForm((f) => ({ ...f, [field.name]: e.target.value }))}
+                  style={inputStyle}
+                />
               ) : wide ? (
                 <textarea
                   value={form[field.name] ?? ''}

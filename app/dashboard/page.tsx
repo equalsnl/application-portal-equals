@@ -158,10 +158,6 @@ export default async function DashboardPage() {
                 <span>{programName}</span>
               </div>
               <div>
-                <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>reference</div>
-                <span>{deal.id.slice(-8)}</span>
-              </div>
-              <div>
                 <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>deal stage</div>
                 <span>{deal.stageDisplay.label}</span>
               </div>
