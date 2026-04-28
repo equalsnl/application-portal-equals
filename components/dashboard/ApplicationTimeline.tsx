@@ -23,21 +23,23 @@ export function ApplicationTimeline({ stageId }: Props) {
 
   return (
     <div style={{ position: 'relative', paddingLeft: 32 }}>
-      {/* vertical line */}
-      <div style={{
-        position: 'absolute',
-        left: 11,
-        top: 10,
-        bottom: 10,
-        width: 1,
-        background: 'var(--eq-blue)',
-        opacity: 0.2,
-      }} />
+      {/* vertical line — only shown when there are completed steps above the current one */}
+      {resolvedIndex > 0 && (
+        <div style={{
+          position: 'absolute',
+          left: 11,
+          top: 10,
+          bottom: 38,
+          width: 1,
+          background: 'var(--eq-blue)',
+          opacity: 0.2,
+        }} />
+      )}
 
-      {JOURNEY.map((step, i) => {
+      {JOURNEY.filter((_, i) => i <= resolvedIndex).map((step, i) => {
         const isDone = i < resolvedIndex
         const isCurrent = i === resolvedIndex
-        const isFuture = i > resolvedIndex
+        const isFuture = false
 
         let dotBg = '#fff'
         if (isDone) dotBg = 'var(--eq-blue)'
