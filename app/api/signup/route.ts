@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { findContactByEmail, createContact } from '@/lib/hubspot/contacts'
+import { findContactByEmail, createContact, updateContact } from '@/lib/hubspot/contacts'
 import { createDeal, getDealsForContact } from '@/lib/hubspot/deals'
 import { getProgramConfig } from '@/lib/config/programs'
 import { createClient } from '@/lib/supabase/server'
@@ -27,13 +27,16 @@ export async function POST(req: Request) {
   let contact = await findContactByEmail(email)
   if (!contact) {
     contact = await createContact({ firstName, lastName, email, postalCode })
+  } else {
+    // Update the name on existing contacts — they may have come from Meta ads without a name
+    await updateContact(contact.id, { firstName, lastName })
   }
 
   // 2. Create deal for this programme if one doesn't already exist in this pipeline
   const existingDeals = await getDealsForContact(contact.id)
   const hasExistingDeal = existingDeals.some((d) => d.program === programSlug)
   if (!hasExistingDeal) {
-    const contactName = `${contact.firstName ?? firstName} ${contact.lastName ?? lastName}`.trim()
+    const contactName = `${firstName} ${lastName}`.trim()
     await createDeal(contact.id, programConfig, contactName)
   }
 

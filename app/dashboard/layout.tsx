@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
+import { getContact } from '@/lib/hubspot/contacts'
 import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar'
 
 export default async function DashboardLayout({
@@ -18,11 +19,15 @@ export default async function DashboardLayout({
     .eq('id', user.id)
     .single()
 
-  const firstName = 'there'
+  let firstName = 'there'
   let firstDealProgram: string | null = null
 
   if (profile) {
-    const deals = await getDealsForContact(profile.hubspot_contact_id)
+    const [contact, deals] = await Promise.all([
+      getContact(profile.hubspot_contact_id).catch(() => null),
+      getDealsForContact(profile.hubspot_contact_id),
+    ])
+    if (contact?.firstName) firstName = contact.firstName
     if (deals.length > 0) firstDealProgram = deals[0].program
   }
 
