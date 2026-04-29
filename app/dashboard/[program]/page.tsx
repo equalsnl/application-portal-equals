@@ -110,9 +110,9 @@ export default async function ApplicationDetailPage({ params }: Props) {
             screeningCallUrl={stageDisplay.hasScreeningCall ? programConfig.screeningCallUrl : undefined}
           />
 
-          {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} />}
+          {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} lang={lang} />}
 
-          <MatchProgress stageDisplay={activeStage} />
+          <MatchProgress stageDisplay={activeStage} lang={lang} />
 
           <section>
             <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
@@ -123,6 +123,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
                 portalId={portalId}
                 formId={programConfig.hubspotFormId}
                 email={user.email!}
+                lang={lang}
               />
             ) : formFieldsError ? (
               <p style={{ fontSize: 13, color: '#C0392B', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>

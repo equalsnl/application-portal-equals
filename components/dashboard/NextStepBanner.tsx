@@ -2,9 +2,11 @@ import type { ApplicationDeal } from '@/lib/types'
 
 interface Props {
   deal: ApplicationDeal
+  lang?: 'nl' | 'en'
 }
 
-export function NextStepBanner({ deal }: Props) {
+export function NextStepBanner({ deal, lang = 'en' }: Props) {
+  const isNl = lang === 'nl'
   const programName = deal.program.replace(/-/g, ' ')
 
   return (
@@ -30,7 +32,7 @@ export function NextStepBanner({ deal }: Props) {
             opacity: 0.75,
             marginBottom: 12,
           }}>
-            next step
+            {isNl ? 'volgende stap' : 'next step'}
           </div>
           <h2 className="first-letter-italic" style={{
             fontFamily: 'var(--font-serif)',
@@ -70,7 +72,7 @@ export function NextStepBanner({ deal }: Props) {
                 border: 0,
               }}
             >
-              start your assessment →
+              {isNl ? 'start je assessment →' : 'start your assessment →'}
             </a>
           )}
         </div>
@@ -84,7 +86,7 @@ export function NextStepBanner({ deal }: Props) {
             fontSize: 11,
             marginBottom: 8,
           }}>
-            your application
+            {isNl ? 'jouw aanmelding' : 'your application'}
           </div>
           <div className="first-letter-italic" style={{
             fontFamily: 'var(--font-serif)',

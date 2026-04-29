@@ -10,6 +10,8 @@ import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
 import { StatusPill } from '@/components/dashboard/StatusPill'
 import type { ProgramSlug } from '@/lib/types'
 
+const NL_PROGRAMS = new Set<string>(['equals-in-tech'])
+
 export default async function DashboardPage() {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -64,6 +66,7 @@ export default async function DashboardPage() {
   }
 
   const deal = deals[0]
+  const lang: 'nl' | 'en' = NL_PROGRAMS.has(deal.program) ? 'nl' : 'en'
   const programName = deal.program.replace(/-/g, ' ')
 
   // Check profile completeness — fetch form fields and current contact values
@@ -125,7 +128,7 @@ export default async function DashboardPage() {
       )}
 
       {/* next step banner */}
-      <NextStepBanner deal={deal} />
+      <NextStepBanner deal={deal} lang={lang} />
 
       {/* two-col grid: timeline + details */}
       <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 36 }}>

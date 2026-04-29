@@ -40,16 +40,19 @@ const CONTACT_EMAIL: Record<string, string> = {
   'childcare':      'dutch@equals.nl',
 }
 
+const NL_PROGRAMS = new Set(['equals-in-tech'])
+
 export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) {
   const contactEmail = programSlug ? (CONTACT_EMAIL[programSlug] ?? 'admissions@equals.nl') : 'admissions@equals.nl'
   const pathname = usePathname()
+  const isNl = programSlug ? NL_PROGRAMS.has(programSlug) : false
 
   const applicationHref = programSlug ? `/dashboard/${programSlug}` : '/dashboard'
 
   const navItems = [
-    { href: '/dashboard', label: 'overview', icon: <IconHome /> },
-    { href: applicationHref, label: 'my application', icon: <IconList /> },
-    { href: '/dashboard/profile', label: 'profile', icon: <IconUser /> },
+    { href: '/dashboard',             label: isNl ? 'overzicht'       : 'overview',        icon: <IconHome /> },
+    { href: applicationHref,          label: isNl ? 'mijn aanmelding' : 'my application',  icon: <IconList /> },
+    { href: '/dashboard/profile',     label: isNl ? 'profiel'         : 'profile',         icon: <IconUser /> },
   ]
 
   return (
@@ -65,7 +68,7 @@ export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) 
         color: 'var(--eq-blue)',
         opacity: 0.75,
       }}>
-        your portal
+        {isNl ? 'jouw portaal' : 'your portal'}
       </span>
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 20 }}>
@@ -113,17 +116,17 @@ export function DashboardSidebar({ firstName: _firstName, programSlug }: Props) 
           opacity: 0.8,
         }}
       >
-        browse programmes <IconExt />
+        {isNl ? 'bekijk programma\'s' : 'browse programmes'} <IconExt />
       </a>
 
       <hr style={{ height: 1, background: '#E7E3D8', border: 0, margin: '28px 0' }} />
 
       <div>
         <p style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.55, marginBottom: 8 }}>
-          questions?
+          {isNl ? 'vragen?' : 'questions?'}
         </p>
         <p style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.75, lineHeight: 1.6 }}>
-          reach out and we will do our best to help.
+          {isNl ? 'stuur ons een bericht, we helpen je graag.' : 'reach out and we will do our best to help.'}
         </p>
         <a
           href={`mailto:${contactEmail}`}

@@ -6,9 +6,10 @@ interface Props {
   portalId: string
   formId: string
   email: string
+  lang?: 'nl' | 'en'
 }
 
-export function HubSpotFormEmbed({ portalId, formId, email }: Props) {
+export function HubSpotFormEmbed({ portalId, formId, email, lang = 'en' }: Props) {
   const uid = useId().replace(/:/g, '')
 
   useEffect(() => {
@@ -46,7 +47,9 @@ export function HubSpotFormEmbed({ portalId, formId, email }: Props) {
   return (
     <div>
       <p style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, marginBottom: 24 }}>
-        please fill in your details below to complete your application.
+        {lang === 'nl'
+          ? 'vul hieronder je gegevens in om je aanmelding te voltooien.'
+          : 'please fill in your details below to complete your application.'}
       </p>
       <div id={`hs-${uid}`} />
     </div>

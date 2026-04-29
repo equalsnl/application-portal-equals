@@ -2,9 +2,10 @@ import type { StageDisplay } from '@/lib/types'
 
 interface Props {
   stageDisplay: StageDisplay
+  lang?: 'nl' | 'en'
 }
 
-const STEPS = [
+const STEPS_EN = [
   { percent: 10,  label: 'applied' },
   { percent: 30,  label: 'shortlisted' },
   { percent: 60,  label: 'matched' },
@@ -12,8 +13,17 @@ const STEPS = [
   { percent: 100, label: 'confirmed' },
 ]
 
-export function MatchProgress({ stageDisplay }: Props) {
+const STEPS_NL = [
+  { percent: 10,  label: 'aangemeld' },
+  { percent: 30,  label: 'in beoordeling' },
+  { percent: 60,  label: 'gematcht' },
+  { percent: 80,  label: 'aanbod' },
+  { percent: 100, label: 'bevestigd' },
+]
+
+export function MatchProgress({ stageDisplay, lang = 'en' }: Props) {
   const { matchPercent } = stageDisplay
+  const STEPS = lang === 'nl' ? STEPS_NL : STEPS_EN
   if (matchPercent === undefined) return null
 
   return (
