@@ -76,7 +76,7 @@ export async function getDealsForContact(
     }
   )
 
-  return batchRes.results
+  const deals = batchRes.results
     .map((deal): ApplicationDeal | null => {
       const programSlug = getProgramSlugFromPipelineId(deal.properties.pipeline)
       if (!programSlug) return null
@@ -89,4 +89,16 @@ export async function getDealsForContact(
       }
     })
     .filter((d): d is ApplicationDeal => d !== null)
+
+  // When multiple deals exist for the same program, prefer the active one over denied.
+  // This handles cases where a contact was denied and then moved back to an active stage.
+  const deduped = new Map<ProgramSlug, ApplicationDeal>()
+  for (const deal of deals) {
+    const existing = deduped.get(deal.program)
+    if (!existing || (existing.stageDisplay.denied && !deal.stageDisplay.denied)) {
+      deduped.set(deal.program, deal)
+    }
+  }
+
+  return Array.from(deduped.values())
 }
