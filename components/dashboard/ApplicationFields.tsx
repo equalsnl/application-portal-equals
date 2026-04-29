@@ -3,11 +3,13 @@
 import { useState } from 'react'
 import type { FormField } from '@/lib/hubspot/forms'
 import { isFieldEditable } from '@/lib/hubspot/forms'
+import { isFieldVisible } from '@/lib/hubspot/field-visibility'
 
 interface Props {
   contactId: string
   fields: FormField[]
   values: Record<string, string>
+  programSlug?: string
 }
 
 const labelStyle: React.CSSProperties = {
@@ -67,6 +69,15 @@ const textareaStyle: React.CSSProperties = {
   minHeight: 100,
 }
 
+function decodeHtml(str: string): string {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+}
+
 function isWideField(field: FormField): boolean {
   return field.fieldType === 'multi_line_text' || field.fieldType === 'textarea'
 }
@@ -80,12 +91,10 @@ function isDateField(field: FormField): boolean {
 /** Convert a HubSpot date value (Unix ms timestamp or YYYY-MM-DD) to DD-MM-YYYY for display. */
 function formatDateDisplay(value: string): string {
   if (!value || value.trim() === '') return '—'
-  // Unix timestamp in milliseconds
   if (/^\d{10,13}$/.test(value.trim())) {
     const d = new Date(parseInt(value))
     return `${String(d.getUTCDate()).padStart(2, '0')}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${d.getUTCFullYear()}`
   }
-  // YYYY-MM-DD string
   if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
     const [y, m, d] = value.split('-')
     return `${d}-${m}-${y}`
@@ -106,13 +115,13 @@ function getDisplayValue(field: FormField, value: string): string {
   if (!value || value.trim() === '') return '—'
   if (field.options?.length) {
     const opt = field.options.find((o) => o.value === value)
-    return opt?.label ?? value
+    return decodeHtml(opt?.label ?? value)
   }
   if (isDateField(field)) return formatDateDisplay(value)
   return value
 }
 
-export function ApplicationFields({ contactId, fields, values }: Props) {
+export function ApplicationFields({ contactId, fields, values, programSlug = '' }: Props) {
   const [editing, setEditing] = useState(false)
   const [savedValues, setSavedValues] = useState<Record<string, string>>(
     Object.fromEntries(fields.map((f) => [f.name, values[f.name] ?? '']))
@@ -134,7 +143,14 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
     )
   }
 
-  const editableFields = fields.filter((f) => isFieldEditable(f, savedValues[f.name] ?? ''))
+  // Visibility uses saved values in view mode, live form values in edit mode
+  const visibilityValues = editing ? form : savedValues
+
+  const visibleFields = fields.filter((f) =>
+    isFieldVisible(f.name, programSlug, visibilityValues)
+  )
+
+  const editableFields = visibleFields.filter((f) => isFieldEditable(f, savedValues[f.name] ?? ''))
   const hasEditable = editableFields.length > 0
 
   async function handleSubmit(e: React.FormEvent) {
@@ -178,7 +194,7 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
         gap: '28px 40px',
         marginBottom: 32,
       }}>
-        {fields.map((field) => {
+        {visibleFields.map((field) => {
           const wide = isWideField(field)
           const editable = isFieldEditable(field, savedValues[field.name] ?? '')
           const showInput = editing && editable
@@ -186,7 +202,7 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
 
           return (
             <div key={field.name} style={wide ? { gridColumn: '1 / -1' } : {}}>
-              <label style={labelStyle}>{field.label.toLowerCase()}</label>
+              <label style={labelStyle}>{decodeHtml(field.label.toLowerCase())}</label>
 
               {!showInput ? (
                 <div style={{
@@ -203,7 +219,7 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
                 >
                   <option value="">— select —</option>
                   {field.options.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
+                    <option key={o.value} value={o.value}>{decodeHtml(o.label)}</option>
                   ))}
                 </select>
               ) : isDateField(field) ? (
@@ -234,7 +250,7 @@ export function ApplicationFields({ contactId, fields, values }: Props) {
       </div>
 
       {/* locked-field note */}
-      {editing && fields.some((f) => !isFieldEditable(f, savedValues[f.name] ?? '')) && (
+      {editing && visibleFields.some((f) => !isFieldEditable(f, savedValues[f.name] ?? '')) && (
         <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.5, marginBottom: 20 }}>
           some fields cannot be changed here — reach out to{' '}
           <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>

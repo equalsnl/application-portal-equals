@@ -134,6 +134,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
                 contactId={profile.hubspot_contact_id}
                 fields={formFields}
                 values={fieldValues}
+                programSlug={params.program}
               />
             )}
           </section>
