@@ -69,6 +69,7 @@ export default async function DashboardPage() {
   const lang: 'nl' | 'en' = NL_PROGRAMS.has(deal.program) ? 'nl' : 'en'
   const isNl = lang === 'nl'
   const programName = deal.program.replace(/-/g, ' ')
+  const stageLabel = isNl && deal.stageDisplay.denied ? 'geen match' : deal.stageDisplay.label
 
   // Check profile completeness — fetch form fields and current contact values
   let isProfileIncomplete = false
@@ -164,7 +165,7 @@ export default async function DashboardPage() {
                 <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
                   status
                 </div>
-                <StatusPill label={deal.stageDisplay.label} />
+                <StatusPill label={stageLabel} />
               </div>
               <div>
                 <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
@@ -176,7 +177,7 @@ export default async function DashboardPage() {
                 <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
                   {isNl ? 'fase' : 'deal stage'}
                 </div>
-                <span>{deal.stageDisplay.label}</span>
+                <span>{stageLabel}</span>
               </div>
             </div>
           </div>

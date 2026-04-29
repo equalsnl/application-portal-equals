@@ -8,6 +8,7 @@ interface Props {
 export function NextStepBanner({ deal, lang = 'en' }: Props) {
   const isNl = lang === 'nl'
   const programName = deal.program.replace(/-/g, ' ')
+  const stageLabel = isNl && deal.stageDisplay.denied ? 'geen match' : deal.stageDisplay.label
 
   return (
     <div style={{
@@ -43,7 +44,7 @@ export function NextStepBanner({ deal, lang = 'en' }: Props) {
             letterSpacing: '-0.02em',
             lineHeight: 1.0,
           }}>
-            {deal.stageDisplay.label}.
+            {stageLabel}.
           </h2>
           <p style={{
             color: '#fff',
