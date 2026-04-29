@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getContact } from '@/lib/hubspot/contacts'
+import { getDealsForContact } from '@/lib/hubspot/deals'
 import { ProfileForm } from '@/components/dashboard/ProfileForm'
+
+const NL_PROGRAMS = new Set<string>(['equals-in-tech'])
 
 export default async function ProfilePage() {
   const supabase = createClient()
@@ -16,7 +19,14 @@ export default async function ProfilePage() {
 
   if (!profile) redirect('/dashboard')
 
-  const contact = await getContact(profile.hubspot_contact_id).catch(() => null)
+  const [contact, deals] = await Promise.all([
+    getContact(profile.hubspot_contact_id).catch(() => null),
+    getDealsForContact(profile.hubspot_contact_id).catch(() => []),
+  ])
+
+  const firstProgram = deals[0]?.program ?? ''
+  const lang: 'nl' | 'en' = NL_PROGRAMS.has(firstProgram) ? 'nl' : 'en'
+  const isNl = lang === 'nl'
 
   return (
     <main style={{ padding: '48px 48px 96px' }}>
@@ -24,11 +34,11 @@ export default async function ProfilePage() {
         href="/dashboard"
         style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, display: 'block', marginBottom: 24, textDecoration: 'none' }}
       >
-        ← back to overview
+        {isNl ? '← terug naar overzicht' : '← back to overview'}
       </a>
 
       <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 32 }}>
-        profile
+        {isNl ? 'profiel' : 'profile'}
       </h1>
 
       <ProfileForm
@@ -37,6 +47,7 @@ export default async function ProfilePage() {
         initialLastName={contact?.lastName ?? ''}
         initialPostalCode={contact?.postalCode ?? ''}
         email={user.email ?? ''}
+        lang={lang}
       />
     </main>
   )

@@ -8,6 +8,7 @@ interface Props {
   initialLastName: string
   initialPostalCode: string
   email: string
+  lang?: 'nl' | 'en'
 }
 
 const labelStyle: React.CSSProperties = {
@@ -46,7 +47,9 @@ export function ProfileForm({
   initialLastName,
   initialPostalCode,
   email,
+  lang = 'en',
 }: Props) {
+  const isNl = lang === 'nl'
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState({
     firstName: initialFirstName,
@@ -70,7 +73,7 @@ export function ProfileForm({
 
     setSaving(false)
     if (!res.ok) {
-      setError('could not save — please try again.')
+      setError(isNl ? 'kon niet opslaan — probeer het opnieuw.' : 'could not save — please try again.')
       return
     }
     setSaved(form)
@@ -87,7 +90,7 @@ export function ProfileForm({
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '28px 40px', marginBottom: 32 }}>
         <div>
-          <span style={labelStyle}>first name</span>
+          <span style={labelStyle}>{isNl ? 'voornaam' : 'first name'}</span>
           {editing ? (
             <input
               type="text"
@@ -102,7 +105,7 @@ export function ProfileForm({
         </div>
 
         <div>
-          <span style={labelStyle}>last name</span>
+          <span style={labelStyle}>{isNl ? 'achternaam' : 'last name'}</span>
           {editing ? (
             <input
               type="text"
@@ -117,12 +120,12 @@ export function ProfileForm({
         </div>
 
         <div>
-          <span style={labelStyle}>email</span>
+          <span style={labelStyle}>{isNl ? 'e-mail' : 'email'}</span>
           <div style={{ ...valueStyle, opacity: 0.55 }}>{email}</div>
         </div>
 
         <div>
-          <span style={labelStyle}>postal code</span>
+          <span style={labelStyle}>{isNl ? 'postcode' : 'postal code'}</span>
           {editing ? (
             <input
               type="text"
@@ -138,10 +141,9 @@ export function ProfileForm({
 
       {editing && (
         <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.5, marginBottom: 20 }}>
-          to update your email address, reach out to{' '}
-          <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>
-            admissions@equals.nl
-          </a>
+          {isNl
+            ? <>om je e-mailadres te wijzigen, neem contact op met <a href="mailto:equalsintech@equals.nl" style={{ color: 'var(--eq-blue)' }}>equalsintech@equals.nl</a></>
+            : <>to update your email address, reach out to <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>admissions@equals.nl</a></>}
         </p>
       )}
 
@@ -165,7 +167,9 @@ export function ProfileForm({
               opacity: saving ? 0.6 : 1,
             }}
           >
-            {saving ? 'saving...' : 'save changes →'}
+            {saving
+              ? (isNl ? 'opslaan...' : 'saving...')
+              : (isNl ? 'wijzigingen opslaan →' : 'save changes →')}
           </button>
           <button
             type="button"
@@ -181,7 +185,7 @@ export function ProfileForm({
               opacity: 0.7,
             }}
           >
-            cancel
+            {isNl ? 'annuleer' : 'cancel'}
           </button>
         </div>
       ) : (
@@ -198,7 +202,7 @@ export function ProfileForm({
             cursor: 'pointer',
           }}
         >
-          edit profile →
+          {isNl ? 'profiel bewerken →' : 'edit profile →'}
         </button>
       )}
     </form>

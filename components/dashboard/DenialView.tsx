@@ -15,13 +15,14 @@ const PROGRAMME_NAMES: Record<ProgramSlug, string> = {
   'childcare':      'dutch for childcare',
 }
 
-// Simple pairing: suggest the most related alternative programme
 const SUGGESTED_PROGRAMME: Record<ProgramSlug, ProgramSlug> = {
   'equals-in-tech': 'dutch-it',
   'dutch-it':       'equals-in-tech',
   'engineering':    'childcare',
   'childcare':      'engineering',
 }
+
+const NL_PROGRAMS = new Set<ProgramSlug>(['equals-in-tech'])
 
 type View = 'default' | 'kept' | 'confirm-delete' | 'deleted'
 
@@ -30,6 +31,7 @@ export function DenialView({ currentProgram, programName }: Props) {
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
+  const isNl = NL_PROGRAMS.has(currentProgram)
   const suggestedSlug = SUGGESTED_PROGRAMME[currentProgram]
   const suggestedName = PROGRAMME_NAMES[suggestedSlug]
 
@@ -39,7 +41,11 @@ export function DenialView({ currentProgram, programName }: Props) {
     const res = await fetch('/api/delete-account', { method: 'DELETE' })
     if (!res.ok) {
       setDeleting(false)
-      setDeleteError('something went wrong — please try again or contact admissions@equals.nl.')
+      setDeleteError(
+        isNl
+          ? 'er is iets misgegaan — probeer het opnieuw of neem contact op met admissions@equals.nl.'
+          : 'something went wrong — please try again or contact admissions@equals.nl.'
+      )
       return
     }
     setView('deleted')
@@ -50,9 +56,11 @@ export function DenialView({ currentProgram, programName }: Props) {
     return (
       <div style={{ padding: '48px 0' }}>
         <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, letterSpacing: '-0.02em', marginBottom: 12 }}>
-          your data has been removed.
+          {isNl ? 'je gegevens zijn verwijderd.' : 'your data has been removed.'}
         </p>
-        <p style={{ fontSize: 14, opacity: 0.65 }}>redirecting you to equals.nl&hellip;</p>
+        <p style={{ fontSize: 14, opacity: 0.65 }}>
+          {isNl ? 'je wordt doorgestuurd naar equals.nl…' : 'redirecting you to equals.nl…'}
+        </p>
       </div>
     )
   }
@@ -61,10 +69,12 @@ export function DenialView({ currentProgram, programName }: Props) {
     return (
       <div style={{ padding: '48px 0' }}>
         <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, letterSpacing: '-0.02em', marginBottom: 12 }}>
-          we will keep you in the loop.
+          {isNl ? 'we houden je op de hoogte.' : 'we will keep you in the loop.'}
         </p>
         <p style={{ fontSize: 14, opacity: 0.65, maxWidth: '52ch' }}>
-          you&apos;re still in our system. we&apos;ll reach out if something changes or a new pathway opens up.
+          {isNl
+            ? 'je staat nog in ons systeem. we nemen contact op als er iets verandert of een nieuw traject beschikbaar komt.'
+            : "you're still in our system. we'll reach out if something changes or a new pathway opens up."}
         </p>
       </div>
     )
@@ -74,11 +84,12 @@ export function DenialView({ currentProgram, programName }: Props) {
     return (
       <div style={{ padding: '32px', border: '1px solid #E7E3D8', maxWidth: 520 }}>
         <p style={{ fontFamily: 'var(--font-serif)', fontSize: 20, letterSpacing: '-0.02em', marginBottom: 12 }}>
-          are you sure?
+          {isNl ? 'weet je het zeker?' : 'are you sure?'}
         </p>
         <p style={{ fontSize: 14, opacity: 0.75, lineHeight: 1.65, marginBottom: 24 }}>
-          this will permanently delete your equals account and remove your data from our systems.
-          this cannot be undone.
+          {isNl
+            ? 'dit verwijdert je equals account permanent en verwijdert je gegevens uit onze systemen. dit kan niet ongedaan worden gemaakt.'
+            : 'this will permanently delete your equals account and remove your data from our systems. this cannot be undone.'}
         </p>
         {deleteError && (
           <p style={{ fontSize: 13, color: '#C0392B', marginBottom: 16 }}>{deleteError}</p>
@@ -98,7 +109,9 @@ export function DenialView({ currentProgram, programName }: Props) {
               opacity: deleting ? 0.6 : 1,
             }}
           >
-            {deleting ? 'deleting...' : 'yes, remove my data'}
+            {deleting
+              ? (isNl ? 'verwijderen...' : 'deleting...')
+              : (isNl ? 'ja, verwijder mijn gegevens' : 'yes, remove my data')}
           </button>
           <button
             onClick={() => setView('default')}
@@ -114,7 +127,7 @@ export function DenialView({ currentProgram, programName }: Props) {
               opacity: 0.7,
             }}
           >
-            cancel
+            {isNl ? 'annuleer' : 'cancel'}
           </button>
         </div>
       </div>
@@ -126,11 +139,14 @@ export function DenialView({ currentProgram, programName }: Props) {
       {/* message */}
       <div style={{ marginBottom: 36 }}>
         <p style={{ fontFamily: 'var(--font-serif)', fontSize: 28, letterSpacing: '-0.02em', marginBottom: 16 }}>
-          your profile is currently not a match for {programName}.
+          {isNl
+            ? `je profiel is momenteel geen match voor ${programName}.`
+            : `your profile is currently not a match for ${programName}.`}
         </p>
         <p style={{ fontSize: 15, opacity: 0.75, lineHeight: 1.7, maxWidth: '58ch' }}>
-          this does not mean the door is closed. profiles change, new employer partnerships open up,
-          and circumstances shift. we hope to be in touch with better news in the future.
+          {isNl
+            ? 'dit betekent niet dat de deur gesloten is. profielen veranderen, nieuwe werkgeverspartnerschappen ontstaan en omstandigheden wijzigen. we hopen je in de toekomst beter nieuws te brengen.'
+            : 'this does not mean the door is closed. profiles change, new employer partnerships open up, and circumstances shift. we hope to be in touch with better news in the future.'}
         </p>
       </div>
 
@@ -147,7 +163,7 @@ export function DenialView({ currentProgram, programName }: Props) {
       }}>
         <div>
           <p style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.55, marginBottom: 6 }}>
-            you might be a match for
+            {isNl ? 'je past misschien bij' : 'you might be a match for'}
           </p>
           <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, letterSpacing: '-0.02em' }}>
             {suggestedName}
@@ -166,14 +182,14 @@ export function DenialView({ currentProgram, programName }: Props) {
             whiteSpace: 'nowrap',
           }}
         >
-          apply now →
+          {isNl ? 'meld je aan →' : 'apply now →'}
         </a>
       </div>
 
       {/* actions */}
       <div>
         <p style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.55, marginBottom: 16 }}>
-          what would you like to do?
+          {isNl ? 'wat wil je doen?' : 'what would you like to do?'}
         </p>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button
@@ -188,7 +204,7 @@ export function DenialView({ currentProgram, programName }: Props) {
               cursor: 'pointer',
             }}
           >
-            keep me updated
+            {isNl ? 'houd me op de hoogte' : 'keep me updated'}
           </button>
           <button
             onClick={() => setView('confirm-delete')}
@@ -203,7 +219,7 @@ export function DenialView({ currentProgram, programName }: Props) {
               opacity: 0.65,
             }}
           >
-            remove my data
+            {isNl ? 'verwijder mijn gegevens' : 'remove my data'}
           </button>
         </div>
       </div>

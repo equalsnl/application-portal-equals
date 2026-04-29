@@ -1,10 +1,19 @@
-const JOURNEY = [
-  { key: 'received',  title: 'application received',         stageIds: ['167800762','2284291317','2220476656','2657348806'] },
-  { key: 'reviewing', title: 'reviewing your application',   stageIds: ['3466585318','3167554775','3167554780','3165643998'] },
+const JOURNEY_EN = [
+  { key: 'received',  title: 'application received',          stageIds: ['167800762','2284291317','2220476656','2657348806'] },
+  { key: 'reviewing', title: 'reviewing your application',    stageIds: ['3466585318','3167554775','3167554780','3165643998'] },
   { key: 'matched',   title: 'matched / on the waiting list', stageIds: ['3466585319','3167554776','3167554781','3165643999','3466585320','3466585321','3466585322','3475770601','3912495297','631881951','3079846104','3086333160','635379176','2657348811','3070627007'] },
-  { key: 'intake',    title: 'intake interview',             stageIds: ['331979759','589141948','635379175','2657348810','331979763'] },
-  { key: 'offer',     title: 'offer received',               stageIds: ['331979764','589141950','635379180','2657810625','354724557','589141952','635379191','2657810624'] },
-  { key: 'starting',  title: 'starting class',               stageIds: ['331979765','589141953','635379192','2657810626','354724558','385302509','305806575','635379193','2657810627'] },
+  { key: 'intake',    title: 'intake interview',              stageIds: ['331979759','589141948','635379175','2657348810','331979763'] },
+  { key: 'offer',     title: 'offer received',                stageIds: ['331979764','589141950','635379180','2657810625','354724557','589141952','635379191','2657810624'] },
+  { key: 'starting',  title: 'starting class',                stageIds: ['331979765','589141953','635379192','2657810626','354724558','385302509','305806575','635379193','2657810627'] },
+]
+
+const JOURNEY_NL = [
+  { key: 'received',  title: 'aanmelding ontvangen',          stageIds: JOURNEY_EN[0].stageIds },
+  { key: 'reviewing', title: 'aanmelding in beoordeling',     stageIds: JOURNEY_EN[1].stageIds },
+  { key: 'matched',   title: 'wachtlijst / gekoppeld',        stageIds: JOURNEY_EN[2].stageIds },
+  { key: 'intake',    title: 'intakegesprek',                 stageIds: JOURNEY_EN[3].stageIds },
+  { key: 'offer',     title: 'aanbod ontvangen',              stageIds: JOURNEY_EN[4].stageIds },
+  { key: 'starting',  title: 'start van de klas',             stageIds: JOURNEY_EN[5].stageIds },
 ]
 
 const CheckIcon = () => (
@@ -15,9 +24,11 @@ const CheckIcon = () => (
 
 interface Props {
   stageId: string
+  lang?: 'nl' | 'en'
 }
 
-export function ApplicationTimeline({ stageId }: Props) {
+export function ApplicationTimeline({ stageId, lang = 'en' }: Props) {
+  const JOURNEY = lang === 'nl' ? JOURNEY_NL : JOURNEY_EN
   const currentIndex = JOURNEY.findIndex((step) => step.stageIds.includes(stageId))
   const resolvedIndex = currentIndex === -1 ? 0 : currentIndex
 
@@ -73,7 +84,6 @@ export function ApplicationTimeline({ stageId }: Props) {
                   <CheckIcon />
                 </span>
               )}
-              {/* outer ring for current */}
               {isCurrent && (
                 <div style={{
                   position: 'absolute',
@@ -94,7 +104,7 @@ export function ApplicationTimeline({ stageId }: Props) {
               opacity: isCurrent ? 0.6 : isFuture ? 0.35 : 0.45,
               marginBottom: 4,
             }}>
-              {isCurrent ? 'now' : ''}
+              {isCurrent ? (lang === 'nl' ? 'nu' : 'now') : ''}
             </div>
 
             {/* title */}

@@ -67,6 +67,7 @@ export default async function DashboardPage() {
 
   const deal = deals[0]
   const lang: 'nl' | 'en' = NL_PROGRAMS.has(deal.program) ? 'nl' : 'en'
+  const isNl = lang === 'nl'
   const programName = deal.program.replace(/-/g, ' ')
 
   // Check profile completeness — fetch form fields and current contact values
@@ -93,7 +94,7 @@ export default async function DashboardPage() {
     <main style={{ padding: '48px 48px 96px' }}>
       {/* eyebrow + heading */}
       <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
-        welcome back
+        {isNl ? 'welkom terug' : 'welcome back'}
       </span>
       <h1
         className="first-letter-italic"
@@ -120,10 +121,17 @@ export default async function DashboardPage() {
           }}
         >
           <span>
-            <strong style={{ fontWeight: 600 }}>your profile is incomplete.</strong>
-            {' '}filling in the missing fields helps us find the right match for you.
+            <strong style={{ fontWeight: 600 }}>
+              {isNl ? 'je profiel is niet compleet.' : 'your profile is incomplete.'}
+            </strong>
+            {' '}
+            {isNl
+              ? 'het invullen van de ontbrekende velden helpt ons de juiste match voor jou te vinden.'
+              : 'filling in the missing fields helps us find the right match for you.'}
           </span>
-          <span style={{ whiteSpace: 'nowrap', opacity: 0.75 }}>complete your profile →</span>
+          <span style={{ whiteSpace: 'nowrap', opacity: 0.75 }}>
+            {isNl ? 'vul je profiel in →' : 'complete your profile →'}
+          </span>
         </Link>
       )}
 
@@ -135,15 +143,15 @@ export default async function DashboardPage() {
         {/* application timeline */}
         <div>
           <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
-            your progress
+            {isNl ? 'jouw voortgang' : 'your progress'}
           </span>
-          <ApplicationTimeline stageId={deal.stageId} />
+          <ApplicationTimeline stageId={deal.stageId} lang={lang} />
         </div>
 
         {/* application details card */}
         <aside>
           <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
-            application details
+            {isNl ? 'aanmelding details' : 'application details'}
           </span>
           <div style={{
             background: '#fff',
@@ -153,15 +161,21 @@ export default async function DashboardPage() {
           }}>
             <div style={{ display: 'grid', gap: 14, fontSize: 14 }}>
               <div>
-                <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>status</div>
+                <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                  status
+                </div>
                 <StatusPill label={deal.stageDisplay.label} />
               </div>
               <div>
-                <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>programme</div>
+                <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                  {isNl ? 'programma' : 'programme'}
+                </div>
                 <span>{programName}</span>
               </div>
               <div>
-                <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>deal stage</div>
+                <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                  {isNl ? 'fase' : 'deal stage'}
+                </div>
                 <span>{deal.stageDisplay.label}</span>
               </div>
             </div>
@@ -183,7 +197,7 @@ export default async function DashboardPage() {
               fontFamily: 'var(--font-sans)',
             }}
           >
-            view full application →
+            {isNl ? 'bekijk aanmelding →' : 'view full application →'}
           </Link>
         </aside>
       </div>
