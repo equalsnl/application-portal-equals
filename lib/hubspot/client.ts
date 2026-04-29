@@ -9,6 +9,7 @@ export async function hubspotFetch<T>(
 
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
+    cache: 'no-store',
     headers: {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json',
