@@ -5,22 +5,27 @@
 type Values = Record<string, string>
 type Rule = (v: Values) => boolean
 
+/** Normalise a field value to lowercase for case-insensitive comparisons. */
+function val(v: Values, key: string): string {
+  return (v[key] ?? '').toLowerCase()
+}
+
 /** Work permit values that block the rest of the form from showing. */
 function workPermitOk(v: Values): boolean {
-  const wp = (v.work_permit ?? '').toLowerCase()
+  const wp = val(v, 'work_permit')
   return !wp.includes('visa') && !wp.includes('not eligible to work')
 }
 
 /** City → municipality fields (shared across Dutch IT, Childcare, Engineering). */
 const BASE_CITY_RULES: Record<string, Rule> = {
-  rmt_amsterdam: (v) => v.language_course_cities === 'Amsterdam',
-  rmt_rotterdam: (v) => v.language_course_cities === 'Rotterdam',
-  rmt_other:     (v) => v.rmt_amsterdam === 'Other' || v.rmt_rotterdam === 'Other',
+  rmt_amsterdam: (v) => val(v, 'language_course_cities') === 'amsterdam',
+  rmt_rotterdam: (v) => val(v, 'language_course_cities') === 'rotterdam',
+  rmt_other:     (v) => val(v, 'rmt_amsterdam') === 'other' || val(v, 'rmt_rotterdam') === 'other',
 }
 
 /** Dutch level → staatsexamen field (shared). */
 const DUTCH_LEVEL: Record<string, Rule> = {
-  dutch_staatsexamen: (v) => v.nederlands_niveau === 'B1' || v.nederlands_niveau === 'B2',
+  dutch_staatsexamen: (v) => val(v, 'nederlands_niveau') === 'b1' || val(v, 'nederlands_niveau') === 'b2',
 }
 
 const RULES_BY_PROGRAM: Record<string, Record<string, Rule>> = {
@@ -28,17 +33,17 @@ const RULES_BY_PROGRAM: Record<string, Record<string, Rule>> = {
   'dutch-it': {
     ...BASE_CITY_RULES,
     looking_for_job:          workPermitOk,
-    it_degree:                (v) => workPermitOk(v) && v.looking_for_job !== 'NO',
-    opleidingsniveau:         (v) => workPermitOk(v) && v.looking_for_job !== 'NO' && v.it_degree === 'YES',
-    it_experience:            (v) => workPermitOk(v) && v.looking_for_job !== 'NO',
-    type_degree:              (v) => workPermitOk(v) && v.looking_for_job !== 'NO' && v.it_experience === 'Yes',
-    specialisation:           (v) => workPermitOk(v) && v.looking_for_job !== 'NO',
-    sub_specialisation:       (v) => workPermitOk(v) && v.looking_for_job !== 'NO' && v.specialisation === 'IT',
-    sub_specialisation__ai_:  (v) => workPermitOk(v) && v.looking_for_job !== 'NO' && v.specialisation === 'AI',
-    please_elaborate:         (v) => workPermitOk(v) && v.looking_for_job !== 'NO' && (
-      v.specialisation === 'Other' ||
-      v.sub_specialisation === 'Other' ||
-      v.sub_specialisation__ai_ === 'Other'
+    it_degree:                (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no',
+    opleidingsniveau:         (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no' && val(v, 'it_degree') === 'yes',
+    it_experience:            (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no',
+    type_degree:              (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no' && val(v, 'it_experience') === 'yes',
+    specialisation:           (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no',
+    sub_specialisation:       (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no' && val(v, 'specialisation') === 'it',
+    sub_specialisation__ai_:  (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no' && val(v, 'specialisation') === 'ai',
+    please_elaborate:         (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no' && (
+      val(v, 'specialisation') === 'other' ||
+      val(v, 'sub_specialisation') === 'other' ||
+      val(v, 'sub_specialisation__ai_') === 'other'
     ),
     ...DUTCH_LEVEL,
   },
@@ -46,30 +51,30 @@ const RULES_BY_PROGRAM: Record<string, Record<string, Rule>> = {
   'childcare': {
     ...BASE_CITY_RULES,
     childcare_experience:     workPermitOk,
-    opleidingsniveau:         (v) => workPermitOk(v) && v.childcare_experience !== 'No',
-    type_degree:              (v) => workPermitOk(v) && v.childcare_experience !== 'No',
-    duo_recognized_degree:    (v) => workPermitOk(v) && v.childcare_experience !== 'No',
-    first_aid_certificate:    (v) => workPermitOk(v) && v.childcare_experience !== 'No',
-    nederlands_niveau:        (v) => workPermitOk(v) && v.childcare_experience !== 'No',
-    cv:                       (v) => workPermitOk(v) && v.childcare_experience !== 'No',
-    what_motivated_you_to_join_this_program_: (v) => workPermitOk(v) && v.childcare_experience !== 'No',
+    opleidingsniveau:         (v) => workPermitOk(v) && val(v, 'childcare_experience') !== 'no',
+    type_degree:              (v) => workPermitOk(v) && val(v, 'childcare_experience') !== 'no',
+    duo_recognized_degree:    (v) => workPermitOk(v) && val(v, 'childcare_experience') !== 'no',
+    first_aid_certificate:    (v) => workPermitOk(v) && val(v, 'childcare_experience') !== 'no',
+    nederlands_niveau:        (v) => workPermitOk(v) && val(v, 'childcare_experience') !== 'no',
+    cv:                       (v) => workPermitOk(v) && val(v, 'childcare_experience') !== 'no',
+    what_motivated_you_to_join_this_program_: (v) => workPermitOk(v) && val(v, 'childcare_experience') !== 'no',
     ...DUTCH_LEVEL,
   },
 
   'engineering': {
     ...BASE_CITY_RULES,
-    rmt_the_hague: (v) => v.language_course_cities === 'The Hague',
+    rmt_the_hague: (v) => val(v, 'language_course_cities') === 'the hague',
     // Override rmt_other to also cover The Hague
     rmt_other: (v) =>
-      v.rmt_amsterdam === 'Other' ||
-      v.rmt_rotterdam === 'Other' ||
-      v.rmt_the_hague === 'Other',
+      val(v, 'rmt_amsterdam') === 'other' ||
+      val(v, 'rmt_rotterdam') === 'other' ||
+      val(v, 'rmt_the_hague') === 'other',
     looking_for_job:                    workPermitOk,
-    type_degree:                        (v) => workPermitOk(v) && v.looking_for_job !== 'NO',
-    do_you_have_an_engineering_degree_: (v) => workPermitOk(v) && v.looking_for_job !== 'NO',
-    opleidingsniveau:                   (v) => workPermitOk(v) && v.looking_for_job !== 'NO' && v.do_you_have_an_engineering_degree_ === 'YES',
-    sub_specialisation__engineering_:   (v) => workPermitOk(v) && v.looking_for_job !== 'NO' && v.do_you_have_an_engineering_degree_ === 'YES',
-    please_elaborate:                   (v) => workPermitOk(v) && v.looking_for_job !== 'NO' && v.sub_specialisation__engineering_ === 'Other',
+    type_degree:                        (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no',
+    do_you_have_an_engineering_degree_: (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no',
+    opleidingsniveau:                   (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no' && val(v, 'do_you_have_an_engineering_degree_') === 'yes',
+    sub_specialisation__engineering_:   (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no' && val(v, 'do_you_have_an_engineering_degree_') === 'yes',
+    please_elaborate:                   (v) => workPermitOk(v) && val(v, 'looking_for_job') !== 'no' && val(v, 'sub_specialisation__engineering_') === 'other',
     ...DUTCH_LEVEL,
   },
 
