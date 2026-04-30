@@ -31,6 +31,7 @@ export interface StageDisplay {
   denied?: boolean
   hasBooking?: boolean
   hasScreeningCall?: boolean
+  hasPaidOption?: boolean
 }
 
 export interface ApplicationDeal {

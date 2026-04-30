@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ApplicationDeal } from '@/lib/types'
 
 interface Props {
@@ -55,6 +56,17 @@ export function NextStepBanner({ deal, lang = 'en' }: Props) {
             margin: '0 0 24px',
           }}>
             {deal.stageDisplay.nextAction}
+            {deal.stageDisplay.hasPaidOption && (
+              <>
+                {' '}
+                <Link
+                  href="/paid-option"
+                  style={{ color: '#FEE937', textDecoration: 'underline', textUnderlineOffset: 3 }}
+                >
+                  want to explore joining via a paid spot? →
+                </Link>
+              </>
+            )}
           </p>
           {deal.brainsFirstUrl && !deal.stageDisplay.denied && (
             <a
