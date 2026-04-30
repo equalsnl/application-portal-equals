@@ -4,6 +4,7 @@ import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContactProperties } from '@/lib/hubspot/contacts'
 import { getFormFields, isFormSubmissionField } from '@/lib/hubspot/forms'
 import { getProgramConfig } from '@/lib/config/programs'
+import { getStageDisplay } from '@/lib/hubspot/stage-map'
 import { MatchProgress } from '@/components/dashboard/MatchProgress'
 import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
 import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
@@ -14,6 +15,7 @@ import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
 interface Props {
   params: { program: string }
+  searchParams: { stage?: string }
 }
 
 const INCOMPLETE_STAGE_EN: StageDisplay = {
@@ -28,7 +30,7 @@ const INCOMPLETE_STAGE_NL: StageDisplay = {
   matchPercent: 0,
 }
 
-export default async function ApplicationDetailPage({ params }: Props) {
+export default async function ApplicationDetailPage({ params, searchParams }: Props) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -58,7 +60,12 @@ export default async function ApplicationDetailPage({ params }: Props) {
   const deal = deals.find((d) => d.program === params.program)
   if (!deal) redirect('/dashboard')
 
-  const isDenied = !!deal.stageDisplay.denied
+  // Stage preview — @equals.nl emails only
+  const isEqualsEmail = user.email?.endsWith('@equals.nl') ?? false
+  const previewStageId = isEqualsEmail ? (searchParams.stage ?? null) : null
+  const previewStage = previewStageId ? getStageDisplay(previewStageId) : null
+
+  const isDenied = previewStage ? !!previewStage.denied : !!deal.stageDisplay.denied
   const formFields = formFieldsResult.ok ? formFieldsResult.fields : []
   const formFieldsError = formFieldsResult.ok ? null : formFieldsResult.error
 
@@ -69,14 +76,15 @@ export default async function ApplicationDetailPage({ params }: Props) {
   // Form is considered submitted if any substantive field (not phone/birthdate/LinkedIn)
   // has a value — these only get filled when the application form is actually submitted.
   const values = fieldValues as Record<string, string>
-  const hasSubmittedForm = formFields.some(
-    (f) => isFormSubmissionField(f) && values[f.name]?.trim()
-  )
+  const hasSubmittedForm = previewStage
+    ? !previewStage.denied  // preview: show fields for non-denied stages
+    : formFields.some((f) => isFormSubmissionField(f) && values[f.name]?.trim())
 
   // Replace {programName} placeholder in stage text
+  const rawStageDisplay = previewStage ?? deal.stageDisplay
   const stageDisplay = {
-    ...deal.stageDisplay,
-    nextAction: deal.stageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
+    ...rawStageDisplay,
+    nextAction: rawStageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
   }
 
   const lang = programConfig.language
@@ -95,6 +103,13 @@ export default async function ApplicationDetailPage({ params }: Props) {
       <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 32 }}>
         {programConfig.name.toLowerCase()}
       </h1>
+
+      {previewStage && (
+        <div style={{ background: '#FFF3CD', border: '1px solid #FFC107', borderRadius: 4, padding: '10px 16px', marginBottom: 24, fontSize: 13, color: '#856404', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span>⚠️</span>
+          <span><strong>preview mode</strong> — showing stage: <code style={{ background: 'rgba(0,0,0,0.08)', padding: '1px 5px', borderRadius: 3 }}>{previewStageId}</code> ({previewStage.label}). only visible to @equals.nl accounts.</span>
+        </div>
+      )}
 
       {isDenied ? (
         <DenialView
