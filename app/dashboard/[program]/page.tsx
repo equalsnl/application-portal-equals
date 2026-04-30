@@ -50,6 +50,13 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
 
   if (!profile) redirect('/dashboard')
 
+  // Stage preview — restricted to internal/test accounts
+  // Must be checked before the deal guard so preview works without a real deal
+  const PREVIEW_EMAILS = new Set(['isaura@equals.nl', 'isaurraac@gmail.com', 'isauraalexandra@hotmail.com'])
+  const canPreview = PREVIEW_EMAILS.has(user.email ?? '')
+  const previewStageId = canPreview ? (searchParams.stage ?? null) : null
+  const previewStage = previewStageId ? getStageDisplay(previewStageId) : null
+
   const [deals, formFieldsResult] = await Promise.all([
     getDealsForContact(profile.hubspot_contact_id),
     getFormFields(programConfig.hubspotFormId)
@@ -58,15 +65,9 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   ])
 
   const deal = deals.find((d) => d.program === params.program)
-  if (!deal) redirect('/dashboard')
+  if (!deal && !previewStage) redirect('/dashboard')
 
-  // Stage preview — restricted to internal/test accounts
-  const PREVIEW_EMAILS = new Set(['isaura@equals.nl', 'isaurraac@gmail.com', 'isauraalexandra@hotmail.com'])
-  const canPreview = PREVIEW_EMAILS.has(user.email ?? '')
-  const previewStageId = canPreview ? (searchParams.stage ?? null) : null
-  const previewStage = previewStageId ? getStageDisplay(previewStageId) : null
-
-  const isDenied = previewStage ? !!previewStage.denied : !!deal.stageDisplay.denied
+  const isDenied = previewStage ? !!previewStage.denied : !!deal!.stageDisplay.denied
   const formFields = formFieldsResult.ok ? formFieldsResult.fields : []
   const formFieldsError = formFieldsResult.ok ? null : formFieldsResult.error
 
@@ -82,7 +83,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
     : formFields.some((f) => isFormSubmissionField(f) && values[f.name]?.trim())
 
   // Replace {programName} placeholder in stage text
-  const rawStageDisplay = previewStage ?? deal.stageDisplay
+  const rawStageDisplay = previewStage ?? deal!.stageDisplay
   const stageDisplay = {
     ...rawStageDisplay,
     nextAction: rawStageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
@@ -92,7 +93,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   const incompleteStage = lang === 'nl' ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN
   const activeStage = hasSubmittedForm ? stageDisplay : incompleteStage
 
-  const showAssessment = !isDenied && !!deal.brainsFirstUrl
+  const showAssessment = !isDenied && !!deal?.brainsFirstUrl
   const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 
   return (
@@ -126,7 +127,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
             screeningCallUrl={stageDisplay.hasScreeningCall ? programConfig.screeningCallUrl : undefined}
           />
 
-          {showAssessment && <AssessmentButton url={deal.brainsFirstUrl!} lang={lang} />}
+          {showAssessment && <AssessmentButton url={deal!.brainsFirstUrl!} lang={lang} />}
 
           <MatchProgress stageDisplay={activeStage} lang={lang} />
 
