@@ -107,33 +107,37 @@ export default function PreviewPage({ params }: Props) {
             {isNl ? 'hoi naam.' : 'hi name.'}
           </h1>
 
-          {/* profile incomplete banner — shown as example */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '16px 24px',
-            marginBottom: 28,
-            background: '#FEE937',
-            color: 'var(--eq-blue)',
-            fontSize: 14,
-            gap: 16,
-            opacity: 0.4,
-          }}>
-            <span>
-              <strong style={{ fontWeight: 600 }}>
-                {isNl ? 'je profiel is niet compleet.' : 'your profile is incomplete.'}
-              </strong>
-              {' '}
-              {isNl
-                ? 'het invullen van de ontbrekende velden helpt ons de juiste match voor jou te vinden.'
-                : 'filling in the missing fields helps us find the right match for you.'}
-            </span>
-            <span style={{ whiteSpace: 'nowrap', opacity: 0.75 }}>
-              {isNl ? 'vul je profiel in →' : 'complete your profile →'}
-            </span>
-          </div>
-          <p style={{ fontSize: 11, opacity: 0.4, marginTop: -20, marginBottom: 28 }}>↑ profile incomplete banner (shown when fields are missing)</p>
+          {/* profile incomplete banner — shown as example (hidden on denied stages) */}
+          {!isDenied && (
+            <>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '16px 24px',
+                marginBottom: 28,
+                background: '#FEE937',
+                color: 'var(--eq-blue)',
+                fontSize: 14,
+                gap: 16,
+                opacity: 0.4,
+              }}>
+                <span>
+                  <strong style={{ fontWeight: 600 }}>
+                    {isNl ? 'je profiel is niet compleet.' : 'your profile is incomplete.'}
+                  </strong>
+                  {' '}
+                  {isNl
+                    ? 'het invullen van de ontbrekende velden helpt ons de juiste match voor jou te vinden.'
+                    : 'filling in the missing fields helps us find the right match for you.'}
+                </span>
+                <span style={{ whiteSpace: 'nowrap', opacity: 0.75 }}>
+                  {isNl ? 'vul je profiel in →' : 'complete your profile →'}
+                </span>
+              </div>
+              <p style={{ fontSize: 11, opacity: 0.4, marginTop: -20, marginBottom: 28 }}>↑ profile incomplete banner (shown when fields are missing)</p>
+            </>
+          )}
 
           <NextStepBanner deal={mockDeal} lang={lang} />
 
