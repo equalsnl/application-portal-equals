@@ -1,19 +1,29 @@
+// Denied stage IDs — used to resolve the "geen match" step
+const DENIED_IDS = [
+  '584092630','394765285','1213004998','354724561',
+  '386695361','396698590','589141956','635379388',
+  '2657810630','2893916367',
+]
+
 const JOURNEY_EN = [
-  { key: 'received',  title: 'application received',          stageIds: ['167800762','2284291317','2220476656','2657348806'] },
-  { key: 'reviewing', title: 'reviewing your application',    stageIds: ['3466585318','3167554775','3167554780','3165643998'] },
-  { key: 'matched',   title: 'matched / on the waiting list', stageIds: ['3466585319','3167554776','3167554781','3165643999','3466585320','3466585321','3466585322','3475770601','3912495297','631881951','3079846104','3086333160','635379176','2657348811','3070627007'] },
-  { key: 'intake',    title: 'intake interview',              stageIds: ['331979759','589141948','635379175','2657348810','331979763'] },
-  { key: 'offer',     title: 'offer received',                stageIds: ['331979764','589141950','635379180','2657810625','354724557','589141952','635379191','2657810624'] },
-  { key: 'starting',  title: 'starting class',                stageIds: ['331979765','589141953','635379192','2657810626','354724558','385302509','305806575','635379193','2657810627'] },
+  { key: 'received',   title: 'application received',          stageIds: ['2284291317','2220476656','2657348806','3167554775','3167554780','3165643998'] },
+  { key: 'waiting',    title: 'waiting list',                  stageIds: ['3167554776','3167554781','3165643999','631881951','3079846104','3086333160','635379176','2657348811','3070627007'] },
+  { key: 'intake',     title: 'intake interview',              stageIds: ['589141948','635379175','2657348810'] },
+  { key: 'offer',      title: 'a spot has opened up',          stageIds: ['589141950','635379180','2657810625'] },
+  { key: 'agreement',  title: 'sign participation agreement',  stageIds: ['589141952','635379191','2657810624'] },
+  { key: 'starting',   title: 'starting class',                stageIds: ['589141953','635379192','2657810626','305806575','589141954','635379193','2520235252','635379386','2657810627','2657810628'] },
+  { key: 'denied',     title: 'geen match',                    stageIds: [...DENIED_IDS] },
 ]
 
 const JOURNEY_NL = [
-  { key: 'received',  title: 'aanmelding ontvangen',          stageIds: JOURNEY_EN[0].stageIds },
-  { key: 'reviewing', title: 'aanmelding in beoordeling',     stageIds: JOURNEY_EN[1].stageIds },
-  { key: 'matched',   title: 'wachtlijst / gekoppeld',        stageIds: JOURNEY_EN[2].stageIds },
-  { key: 'intake',    title: 'intakegesprek',                 stageIds: JOURNEY_EN[3].stageIds },
-  { key: 'offer',     title: 'aanbod ontvangen',              stageIds: JOURNEY_EN[4].stageIds },
-  { key: 'starting',  title: 'start van de klas',             stageIds: JOURNEY_EN[5].stageIds },
+  { key: 'received',   title: 'aanmelding ontvangen',          stageIds: ['167800762','3466585318'] },
+  { key: 'waiting',    title: 'wachtlijst',                    stageIds: ['3466585319','3466585320','3466585321','3466585322','3475770601','3912495297'] },
+  { key: 'intake',     title: 'intakegesprek',                 stageIds: ['331979759'] },
+  { key: 'interview',  title: 'interview met werkgever',       stageIds: ['331979763'] },
+  { key: 'offer',      title: 'je bent gematched',             stageIds: ['331979764'] },
+  { key: 'agreement',  title: 'overeenkomst tekenen',          stageIds: ['354724557'] },
+  { key: 'starting',   title: 'start van de klas',             stageIds: ['331979765','354724558','385302509','354724559'] },
+  { key: 'denied',     title: 'geen match',                    stageIds: [...DENIED_IDS] },
 ]
 
 const CheckIcon = () => (
@@ -50,7 +60,6 @@ export function ApplicationTimeline({ stageId, lang = 'en' }: Props) {
       {JOURNEY.filter((_, i) => i <= resolvedIndex).map((step, i) => {
         const isDone = i < resolvedIndex
         const isCurrent = i === resolvedIndex
-        const isFuture = false
 
         let dotBg = '#fff'
         if (isDone) dotBg = 'var(--eq-blue)'
@@ -62,7 +71,7 @@ export function ApplicationTimeline({ stageId, lang = 'en' }: Props) {
             key={step.key}
             style={{
               position: 'relative',
-              paddingBottom: i === JOURNEY.length - 1 ? 0 : 28,
+              paddingBottom: i === resolvedIndex ? 0 : 28,
             }}
           >
             {/* dot */}
@@ -73,7 +82,7 @@ export function ApplicationTimeline({ stageId, lang = 'en' }: Props) {
               width: 22,
               height: 22,
               borderRadius: '50%',
-              border: `1px solid ${isFuture ? 'rgba(31,24,192,0.4)' : dotBorderColor}`,
+              border: `1px solid ${dotBorderColor}`,
               background: dotBg,
               display: 'flex',
               alignItems: 'center',
@@ -101,7 +110,7 @@ export function ApplicationTimeline({ stageId, lang = 'en' }: Props) {
               letterSpacing: '0.1em',
               textTransform: 'uppercase' as const,
               color: 'var(--eq-blue)',
-              opacity: isCurrent ? 0.6 : isFuture ? 0.35 : 0.45,
+              opacity: isCurrent ? 0.6 : 0.45,
               marginBottom: 4,
             }}>
               {isCurrent ? (lang === 'nl' ? 'nu' : 'now') : ''}
@@ -114,7 +123,7 @@ export function ApplicationTimeline({ stageId, lang = 'en' }: Props) {
                 fontFamily: 'var(--font-serif)',
                 fontSize: 22,
                 letterSpacing: '-0.02em',
-                opacity: isDone ? 0.55 : isFuture ? 0.35 : 1,
+                opacity: isDone ? 0.55 : 1,
               }}
             >
               {step.title}

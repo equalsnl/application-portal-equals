@@ -12,7 +12,7 @@ export const PROGRAMS: ProgramConfig[] = [
   },
   {
     slug: 'dutch-it',
-    name: 'Dutch for IT',
+    name: 'Dutch IT',
     language: 'en',
     hubspotFormId: 'ab0d6090-5804-4b6b-8d1d-5789143cd0a0',
     hubspotPipelineId: '52150743',
@@ -21,7 +21,7 @@ export const PROGRAMS: ProgramConfig[] = [
   },
   {
     slug: 'engineering',
-    name: 'Dutch for Engineering',
+    name: 'Dutch Engineering',
     language: 'en',
     hubspotFormId: '37b7a6a3-3475-46f5-9a40-12d4043d05e0',
     hubspotPipelineId: '1952197821',
@@ -30,7 +30,7 @@ export const PROGRAMS: ProgramConfig[] = [
   },
   {
     slug: 'childcare',
-    name: 'Dutch for Childcare',
+    name: 'Dutch Childcare',
     language: 'en',
     hubspotFormId: 'fd5a8a3a-1e84-47ad-aa30-2b9048192f28',
     hubspotPipelineId: '412599797',
