@@ -210,7 +210,7 @@ export default async function DashboardPage() {
             </div>
 
             {/* action buttons — screening call, intake booking, assessment */}
-            {(activeStageDisplay.hasScreeningCall || activeStageDisplay.hasBooking || deal.brainsFirstUrl) && (
+            {(activeStageDisplay.hasScreeningCall || activeStageDisplay.hasBooking || (deal.brainsFirstUrl && !activeStageDisplay.denied)) && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20, paddingTop: 20, borderTop: '1px solid #E7E3D8' }}>
                 {activeStageDisplay.hasScreeningCall && programConfig?.screeningCallUrl && (
                   <a
@@ -242,7 +242,7 @@ export default async function DashboardPage() {
                     {isNl ? 'plan je intake →' : 'book your intake →'}
                   </a>
                 )}
-                {deal.brainsFirstUrl && (
+                {deal.brainsFirstUrl && !activeStageDisplay.denied && (
                   <a
                     href={deal.brainsFirstUrl}
                     target="_blank"
