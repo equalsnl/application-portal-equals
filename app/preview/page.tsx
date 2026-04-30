@@ -1,10 +1,10 @@
-// Preview index — lists every programme × stage combination for UI review.
-// No auth required. Local use only.
+// Preview index — no auth required. Internal review only.
 
 const PREVIEWS = [
   {
     program: 'equals-in-tech',
     name: 'Equals in Tech',
+    lang: 'nl',
     stages: [
       { id: '167800762',  label: 'aanmelding ontvangen' },
       { id: '3466585318', label: 'aanmelding in beoordeling' },
@@ -22,12 +22,13 @@ const PREVIEWS = [
       { id: '354724558',  label: 'huidige deelnemer (lopende klas)' },
       { id: '385302509',  label: 'huidige deelnemer (zonder match)' },
       { id: '354724559',  label: 'huidige deelnemer (alumni)' },
-      { id: '354724561',  label: 'not a match' },
+      { id: '354724561',  label: 'niet geselecteerd', denied: true },
     ],
   },
   {
     program: 'dutch-it',
     name: 'Dutch for IT',
+    lang: 'en',
     stages: [
       { id: '2284291317', label: 'application received' },
       { id: '3167554775', label: 'reviewing your application' },
@@ -41,12 +42,13 @@ const PREVIEWS = [
       { id: '589141953',  label: 'starting class' },
       { id: '305806575',  label: 'current student' },
       { id: '589141954',  label: 'current student (retention)' },
-      { id: '589141956',  label: 'not a match' },
+      { id: '589141956',  label: 'not a match', denied: true },
     ],
   },
   {
     program: 'childcare',
     name: 'Dutch for Childcare',
+    lang: 'en',
     stages: [
       { id: '2220476656', label: 'application received' },
       { id: '3167554780', label: 'reviewing your application' },
@@ -59,12 +61,13 @@ const PREVIEWS = [
       { id: '635379193',  label: 'current student' },
       { id: '2520235252', label: 'current student (last month)' },
       { id: '635379386',  label: 'current student (retention)' },
-      { id: '635379388',  label: 'not a match' },
+      { id: '635379388',  label: 'not a match', denied: true },
     ],
   },
   {
     program: 'engineering',
     name: 'Dutch for Engineering',
+    lang: 'en',
     stages: [
       { id: '2657348806', label: 'application received' },
       { id: '3165643998', label: 'reviewing your application' },
@@ -77,37 +80,61 @@ const PREVIEWS = [
       { id: '2657810626', label: 'starting class' },
       { id: '2657810627', label: 'current student' },
       { id: '2657810628', label: 'current student (retention)' },
-      { id: '2657810630', label: 'not a match' },
+      { id: '2657810630', label: 'not a match', denied: true },
     ],
   },
 ]
 
 export default function PreviewIndex() {
   return (
-    <main style={{ padding: '48px 48px 96px', maxWidth: 800 }}>
-      <div style={{ background: '#FFF3CD', border: '1px solid #FFC107', borderRadius: 4, padding: '10px 16px', marginBottom: 40, fontSize: 13, color: '#856404' }}>
-        ⚠️ <strong>preview index</strong> — no login required. for internal review only.
+    <main style={{ padding: '48px 48px 96px', maxWidth: 860 }}>
+      <div style={{
+        background: '#1a1a2e', color: '#FFC107',
+        borderRadius: 4, padding: '10px 18px',
+        marginBottom: 40, fontSize: 13, fontWeight: 600,
+      }}>
+        ⚠️ preview index — no login required · internal use only
       </div>
 
-      <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 48 }}>
+      <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 8 }}>
         stage previews
       </h1>
+      <p style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.55, marginBottom: 48 }}>
+        each link shows the full portal — dashboard + detail page — for that stage. no login needed.
+      </p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
         {PREVIEWS.map((p) => (
           <section key={p.program}>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16, paddingBottom: 10, borderBottom: '1px solid #E7E3D8' }}>
-              {p.name.toLowerCase()}
-            </h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid #E7E3D8' }}>
+              <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', margin: 0 }}>
+                {p.name.toLowerCase()}
+              </h2>
+              <span style={{ fontSize: 11, opacity: 0.4, letterSpacing: '0.1em', textTransform: 'uppercase' as const }}>
+                {p.lang === 'nl' ? 'dutch' : 'english'} · {p.stages.length} stages
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {p.stages.map((s) => (
                 <a
                   key={s.id}
                   href={`/preview/${p.program}/${s.id}`}
-                  style={{ fontSize: 14, color: 'var(--eq-blue)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12 }}
+                  style={{
+                    fontSize: 14,
+                    color: s.denied ? '#C0392B' : 'var(--eq-blue)',
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 14,
+                    padding: '7px 10px',
+                    marginLeft: -10,
+                    borderRadius: 4,
+                  }}
                 >
-                  <code style={{ fontSize: 11, opacity: 0.4, minWidth: 90 }}>{s.id}</code>
-                  <span>{s.label} →</span>
+                  <code style={{ fontSize: 10, opacity: 0.35, minWidth: 84, flexShrink: 0 }}>{s.id}</code>
+                  <span>{s.label}</span>
+                  <span style={{ opacity: 0.3, marginLeft: 'auto', fontSize: 12 }}>→</span>
                 </a>
               ))}
             </div>
