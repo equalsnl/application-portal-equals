@@ -249,9 +249,9 @@ export default async function DashboardPage() {
                     rel="noopener noreferrer"
                     style={{
                       display: 'block', textAlign: 'center', padding: '11px 16px',
-                      border: '1px solid var(--eq-blue)', background: 'transparent',
+                      border: '1px solid #FEE937', background: '#FEE937',
                       color: 'var(--eq-blue)', fontSize: 13, textDecoration: 'none',
-                      fontFamily: 'var(--font-sans)',
+                      fontFamily: 'var(--font-sans)', fontWeight: 600,
                     }}
                   >
                     {isNl ? 'start je assessment →' : 'start your assessment →'}
