@@ -11,7 +11,7 @@ declare global {
           formId: string
           target: string
           onFormSubmitted?: () => void
-        onFormReady?: () => void
+          onFormReady?: () => void
         }) => void
       }
     }

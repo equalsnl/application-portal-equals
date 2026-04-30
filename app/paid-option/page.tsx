@@ -1,3 +1,7 @@
+import { HubSpotFormEmbed } from '@/components/apply/HubSpotFormEmbed'
+
+const PAID_SPOT_FORM_ID = '600aae72-5ff4-4663-9a89-bcee4155a3bc'
+
 export default function PaidOptionPage() {
   return (
     <main style={{ padding: '48px 48px 96px' }}>
@@ -16,16 +20,7 @@ export default function PaidOptionPage() {
         if a paid spot becomes available and you meet our criteria, we will be in touch.
       </p>
 
-      <iframe
-        src="https://share-eu1.hsforms.com/2YAqucl_0RmOaibzuQVWjvAfjkbx"
-        style={{
-          width: '100%',
-          minHeight: 800,
-          border: 'none',
-          display: 'block',
-        }}
-        title="paid spot interest form"
-      />
+      <HubSpotFormEmbed formId={PAID_SPOT_FORM_ID} programName="paid spot" portalId="26107053" />
     </main>
   )
 }
