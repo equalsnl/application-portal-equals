@@ -56,7 +56,7 @@ export function NextStepBanner({ deal, lang = 'en' }: Props) {
           }}>
             {deal.stageDisplay.nextAction}
           </p>
-          {deal.brainsFirstUrl && (
+          {deal.brainsFirstUrl && !deal.stageDisplay.denied && (
             <a
               href={deal.brainsFirstUrl}
               style={{
