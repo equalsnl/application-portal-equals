@@ -163,7 +163,7 @@ export default function PreviewPage({ params }: Props) {
                   </div>
                   <div>
                     <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
-                      {isNl ? 'fase' : 'deal stage'}
+                      {isNl ? 'fase' : 'stage'}
                     </div>
                     <span>{stageLabel}</span>
                   </div>
