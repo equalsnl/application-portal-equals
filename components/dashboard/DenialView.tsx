@@ -8,20 +8,6 @@ interface Props {
   programName: string
 }
 
-const PROGRAMME_NAMES: Record<ProgramSlug, string> = {
-  'equals-in-tech': 'equals in tech',
-  'dutch-it':       'dutch for it',
-  'engineering':    'dutch for engineering',
-  'childcare':      'dutch for childcare',
-}
-
-const SUGGESTED_PROGRAMME: Record<ProgramSlug, ProgramSlug> = {
-  'equals-in-tech': 'dutch-it',
-  'dutch-it':       'equals-in-tech',
-  'engineering':    'childcare',
-  'childcare':      'engineering',
-}
-
 const NL_PROGRAMS = new Set<ProgramSlug>(['equals-in-tech'])
 
 type View = 'default' | 'kept' | 'confirm-delete' | 'deleted'
@@ -32,8 +18,6 @@ export function DenialView({ currentProgram, programName }: Props) {
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const isNl = NL_PROGRAMS.has(currentProgram)
-  const suggestedSlug = SUGGESTED_PROGRAMME[currentProgram]
-  const suggestedName = PROGRAMME_NAMES[suggestedSlug]
 
   async function handleDelete() {
     setDeleting(true)
@@ -148,42 +132,6 @@ export function DenialView({ currentProgram, programName }: Props) {
             ? 'dit betekent niet dat de deur gesloten is. profielen veranderen, nieuwe werkgeverspartnerschappen ontstaan en omstandigheden wijzigen. we hopen je in de toekomst beter nieuws te brengen.'
             : 'this does not mean the door is closed. profiles change, new employer partnerships open up, and circumstances shift. we hope to be in touch with better news in the future.'}
         </p>
-      </div>
-
-      {/* programme suggestion */}
-      <div style={{
-        border: '1px solid #E7E3D8',
-        padding: '24px 28px',
-        marginBottom: 36,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 24,
-        flexWrap: 'wrap',
-      }}>
-        <div>
-          <p style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.55, marginBottom: 6 }}>
-            {isNl ? 'je past misschien bij' : 'you might be a match for'}
-          </p>
-          <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, letterSpacing: '-0.02em' }}>
-            {suggestedName}
-          </p>
-        </div>
-        <a
-          href={`/apply?program=${suggestedSlug}`}
-          style={{
-            padding: '11px 24px',
-            border: '1px solid var(--eq-blue)',
-            background: 'var(--eq-blue)',
-            color: '#fff',
-            fontSize: 14,
-            fontFamily: 'var(--font-sans)',
-            textDecoration: 'none',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {isNl ? 'meld je aan →' : 'apply now →'}
-        </a>
       </div>
 
       {/* actions */}
