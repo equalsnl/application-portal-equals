@@ -1,6 +1,6 @@
 export default function PaidOptionPage() {
   return (
-    <main style={{ padding: '48px 48px 96px', maxWidth: 720 }}>
+    <main style={{ padding: '48px 48px 96px' }}>
       <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
         programme option
       </span>
@@ -20,8 +20,9 @@ export default function PaidOptionPage() {
         src="https://share-eu1.hsforms.com/2YAqucl_0RmOaibzuQVWjvAfjkbx"
         style={{
           width: '100%',
-          minHeight: 640,
+          minHeight: 800,
           border: 'none',
+          display: 'block',
         }}
         title="paid spot interest form"
       />
