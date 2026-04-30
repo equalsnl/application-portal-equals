@@ -99,9 +99,23 @@ export default function PreviewIndex() {
       <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 8 }}>
         stage previews
       </h1>
-      <p style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.55, marginBottom: 48 }}>
+      <p style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.55, marginBottom: 24 }}>
         each link shows the full portal — dashboard + detail page — for that stage. no login needed.
       </p>
+
+      <a
+        href="/preview/multi"
+        style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '16px 20px', background: 'var(--eq-blue)', color: '#fff',
+          textDecoration: 'none', marginBottom: 48, fontSize: 14,
+        }}
+      >
+        <div>
+          <div style={{ fontWeight: 600, marginBottom: 2 }}>multi-programme dashboard →</div>
+          <div style={{ fontSize: 12, opacity: 0.7 }}>preview what the dashboard looks like when someone applies to more than one programme</div>
+        </div>
+      </a>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
         {PREVIEWS.map((p) => (
