@@ -98,7 +98,7 @@ export default function MultiPreview({ searchParams }: Props) {
             </>
           )}
         </div>
-        <a href="/preview/multi" style={{ color: '#fff', opacity: 0.5, textDecoration: 'none', fontSize: 11 }}>
+        <a href="/preview/multi-programme" style={{ color: '#fff', opacity: 0.5, textDecoration: 'none', fontSize: 11 }}>
           change preset →
         </a>
       </div>
@@ -117,7 +117,7 @@ export default function MultiPreview({ searchParams }: Props) {
             {PRESETS.map((p) => (
               <a
                 key={p.params}
-                href={`/preview/multi?${p.params}`}
+                href={`/preview/multi-programme?${p.params}`}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   padding: '16px 20px', border: '1px solid #E7E3D8',
@@ -138,7 +138,7 @@ export default function MultiPreview({ searchParams }: Props) {
               build your own — add any of these params to the URL:
             </p>
             <code style={{ fontSize: 11, display: 'block', background: '#f4f2ed', padding: '12px 16px', lineHeight: 2 }}>
-              /preview/multi?eit=&lt;stageId&gt;&amp;dutch-it=&lt;stageId&gt;&amp;childcare=&lt;stageId&gt;&amp;engineering=&lt;stageId&gt;
+              /preview/multi-programme?eit=&lt;stageId&gt;&amp;dutch-it=&lt;stageId&gt;&amp;childcare=&lt;stageId&gt;&amp;engineering=&lt;stageId&gt;
             </code>
             <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.45, marginTop: 8 }}>
               stage IDs are listed on the <a href="/preview" style={{ color: 'var(--eq-blue)' }}>preview index</a>.
@@ -157,7 +157,6 @@ export default function MultiPreview({ searchParams }: Props) {
           </div>
 
           <main style={{ padding: '48px 48px 96px' }}>
-            {/* header */}
             <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
               welcome back
             </span>
@@ -168,7 +167,7 @@ export default function MultiPreview({ searchParams }: Props) {
               hi name.
             </h1>
 
-            {/* single programme — show full NextStepBanner + timeline (current layout) */}
+            {/* single programme — current layout */}
             {entries.length === 1 && (
               <>
                 <NextStepBanner deal={entries[0].mockDeal} lang={entries[0].programConfig.language} />

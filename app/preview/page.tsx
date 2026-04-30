@@ -104,7 +104,7 @@ export default function PreviewIndex() {
       </p>
 
       <a
-        href="/preview/multi"
+        href="/preview/multi-programme"
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           padding: '16px 20px', background: 'var(--eq-blue)', color: '#fff',
