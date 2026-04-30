@@ -60,9 +60,10 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   const deal = deals.find((d) => d.program === params.program)
   if (!deal) redirect('/dashboard')
 
-  // Stage preview — @equals.nl emails only
-  const isEqualsEmail = user.email?.endsWith('@equals.nl') ?? false
-  const previewStageId = isEqualsEmail ? (searchParams.stage ?? null) : null
+  // Stage preview — restricted to internal/test accounts
+  const PREVIEW_EMAILS = new Set(['isaura@equals.nl', 'isaurraac@gmail.com', 'isauraalexandra@hotmail.com'])
+  const canPreview = PREVIEW_EMAILS.has(user.email ?? '')
+  const previewStageId = canPreview ? (searchParams.stage ?? null) : null
   const previewStage = previewStageId ? getStageDisplay(previewStageId) : null
 
   const isDenied = previewStage ? !!previewStage.denied : !!deal.stageDisplay.denied
@@ -107,7 +108,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
       {previewStage && (
         <div style={{ background: '#FFF3CD', border: '1px solid #FFC107', borderRadius: 4, padding: '10px 16px', marginBottom: 24, fontSize: 13, color: '#856404', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span>⚠️</span>
-          <span><strong>preview mode</strong> — showing stage: <code style={{ background: 'rgba(0,0,0,0.08)', padding: '1px 5px', borderRadius: 3 }}>{previewStageId}</code> ({previewStage.label}). only visible to @equals.nl accounts.</span>
+          <span><strong>preview mode</strong> — showing stage: <code style={{ background: 'rgba(0,0,0,0.08)', padding: '1px 5px', borderRadius: 3 }}>{previewStageId}</code> ({previewStage.label}). only visible to authorised accounts.</span>
         </div>
       )}
 
