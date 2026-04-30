@@ -39,6 +39,7 @@ export interface ApplicationDeal {
   stageId: string
   brainsFirstUrl: string | null
   stageDisplay: StageDisplay
+  stageHistory: string[]  // all stage IDs the deal has passed through
 }
 
 export interface Profile {

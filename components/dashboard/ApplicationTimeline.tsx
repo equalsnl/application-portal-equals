@@ -35,17 +35,27 @@ const CheckIcon = () => (
 interface Props {
   stageId: string
   lang?: 'nl' | 'en'
+  stageHistory?: string[]  // all stage IDs the deal has passed through
 }
 
-export function ApplicationTimeline({ stageId, lang = 'en' }: Props) {
+export function ApplicationTimeline({ stageId, lang = 'en', stageHistory }: Props) {
   const JOURNEY = lang === 'nl' ? JOURNEY_NL : JOURNEY_EN
   const currentIndex = JOURNEY.findIndex((step) => step.stageIds.includes(stageId))
   const resolvedIndex = currentIndex === -1 ? 0 : currentIndex
 
+  // If we have history, only show steps the applicant has actually been in.
+  // Always include the current step even if somehow not in history.
+  const visibleSteps = JOURNEY.filter((step, i) => {
+    if (i > resolvedIndex) return false
+    if (i === resolvedIndex) return true
+    if (!stageHistory || stageHistory.length === 0) return true
+    return step.stageIds.some((id) => stageHistory.includes(id))
+  })
+
   return (
     <div style={{ position: 'relative', paddingLeft: 32 }}>
       {/* vertical line — only shown when there are completed steps above the current one */}
-      {resolvedIndex > 0 && (
+      {visibleSteps.length > 1 && (
         <div style={{
           position: 'absolute',
           left: 11,
@@ -57,9 +67,9 @@ export function ApplicationTimeline({ stageId, lang = 'en' }: Props) {
         }} />
       )}
 
-      {JOURNEY.filter((_, i) => i <= resolvedIndex).map((step, i) => {
-        const isDone = i < resolvedIndex
-        const isCurrent = i === resolvedIndex
+      {visibleSteps.map((step, i) => {
+        const isDone = i < visibleSteps.length - 1
+        const isCurrent = i === visibleSteps.length - 1
 
         let dotBg = '#fff'
         if (isDone) dotBg = 'var(--eq-blue)'

@@ -72,6 +72,7 @@ export default function MultiPreview({ searchParams }: Props) {
         stageId,
         brainsFirstUrl: null,
         stageDisplay,
+        stageHistory: [],
       }
       return { param, slug, stageId, stageDisplay, stageLabel, programConfig, isNl, isDenied, mockDeal }
     })

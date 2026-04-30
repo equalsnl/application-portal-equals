@@ -3,14 +3,26 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContact, getContactProperties } from '@/lib/hubspot/contacts'
-import { getFormFields, isFieldEditable } from '@/lib/hubspot/forms'
+import { getFormFields, isFormSubmissionField, isFieldEditable } from '@/lib/hubspot/forms'
 import { getProgramConfig } from '@/lib/config/programs'
 import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
 import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
 import { StatusPill } from '@/components/dashboard/StatusPill'
-import type { ProgramSlug } from '@/lib/types'
+import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
 const NL_PROGRAMS = new Set<string>(['equals-in-tech'])
+
+const INCOMPLETE_STAGE_EN: StageDisplay = {
+  label: 'complete your profile',
+  nextAction: 'your profile is not complete yet. we can only review your application once your profile is complete.',
+  matchPercent: 0,
+}
+
+const INCOMPLETE_STAGE_NL: StageDisplay = {
+  label: 'vul je profiel in',
+  nextAction: 'je profiel is nog niet compleet. we kunnen je aanmelding pas beoordelen zodra je profiel compleet is.',
+  matchPercent: 0,
+}
 
 export default async function DashboardPage() {
   const supabase = createClient()
@@ -69,27 +81,39 @@ export default async function DashboardPage() {
   const lang: 'nl' | 'en' = NL_PROGRAMS.has(deal.program) ? 'nl' : 'en'
   const isNl = lang === 'nl'
   const programName = deal.program.replace(/-/g, ' ')
-  const stageLabel = isNl && deal.stageDisplay.denied ? 'geen match' : deal.stageDisplay.label
 
-  // Check profile completeness — fetch form fields and current contact values
+  // Fetch form fields + contact values to determine profile completeness and submission status
+  let hasSubmittedForm = false
   let isProfileIncomplete = false
+  let programConfig = null
   try {
-    const programConfig = getProgramConfig(deal.program as ProgramSlug)
+    programConfig = getProgramConfig(deal.program as ProgramSlug)
     const formFields = await getFormFields(programConfig.hubspotFormId)
-    const requiredFields = formFields.filter((f) => f.required)
-    if (requiredFields.length > 0) {
+    if (formFields.length > 0) {
       const fieldValues = await getContactProperties(
         profile.hubspot_contact_id,
-        requiredFields.map((f) => f.name)
+        formFields.map((f) => f.name)
       )
-      isProfileIncomplete = requiredFields.some((f) => {
-        const value = fieldValues[f.name] ?? ''
-        return isFieldEditable(f, value) && (!value || value.trim() === '')
-      })
+      hasSubmittedForm = formFields.some(
+        (f) => isFormSubmissionField(f) && fieldValues[f.name]?.trim()
+      )
+      isProfileIncomplete = formFields.some(
+        (f) => f.required && isFieldEditable(f, fieldValues[f.name] ?? '') && !fieldValues[f.name]?.trim()
+      )
     }
   } catch {
     // Non-critical — don't break the page if this fails
   }
+
+  const activeStageDisplay = hasSubmittedForm
+    ? deal.stageDisplay
+    : (isNl ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN)
+
+  const stageLabel = isNl && deal.stageDisplay.denied
+    ? 'geen match'
+    : activeStageDisplay.label
+
+  const showBanner = !hasSubmittedForm || isProfileIncomplete
 
   return (
     <main style={{ padding: '48px 48px 96px' }}>
@@ -104,8 +128,8 @@ export default async function DashboardPage() {
         hi {firstName}.
       </h1>
 
-      {/* complete your profile banner */}
-      {isProfileIncomplete && (
+      {/* complete your profile / profile incomplete banner */}
+      {showBanner && (
         <Link
           href={`/dashboard/${deal.program}`}
           style={{
@@ -137,7 +161,7 @@ export default async function DashboardPage() {
       )}
 
       {/* next step banner */}
-      <NextStepBanner deal={deal} lang={lang} />
+      <NextStepBanner deal={{ ...deal, stageDisplay: activeStageDisplay }} lang={lang} />
 
       {/* two-col grid: timeline + details */}
       <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 36 }}>
@@ -146,7 +170,11 @@ export default async function DashboardPage() {
           <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
             {isNl ? 'jouw voortgang' : 'your progress'}
           </span>
-          <ApplicationTimeline stageId={deal.stageId} lang={lang} />
+          <ApplicationTimeline
+            stageId={deal.stageId}
+            lang={lang}
+            stageHistory={deal.stageHistory}
+          />
         </div>
 
         {/* application details card */}
@@ -175,12 +203,64 @@ export default async function DashboardPage() {
               </div>
               <div>
                 <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
-                  {isNl ? 'fase' : 'deal stage'}
+                  {isNl ? 'fase' : 'stage'}
                 </div>
                 <span>{stageLabel}</span>
               </div>
             </div>
+
+            {/* action buttons — screening call, intake booking, assessment */}
+            {(activeStageDisplay.hasScreeningCall || activeStageDisplay.hasBooking || deal.brainsFirstUrl) && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20, paddingTop: 20, borderTop: '1px solid #E7E3D8' }}>
+                {activeStageDisplay.hasScreeningCall && programConfig?.screeningCallUrl && (
+                  <a
+                    href={programConfig.screeningCallUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'block', textAlign: 'center', padding: '11px 16px',
+                      border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
+                      color: '#fff', fontSize: 13, textDecoration: 'none',
+                      fontFamily: 'var(--font-sans)',
+                    }}
+                  >
+                    {isNl ? 'plan je belafspraak →' : 'schedule a screening call →'}
+                  </a>
+                )}
+                {activeStageDisplay.hasBooking && programConfig?.intakeBookingUrl && (
+                  <a
+                    href={programConfig.intakeBookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'block', textAlign: 'center', padding: '11px 16px',
+                      border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
+                      color: '#fff', fontSize: 13, textDecoration: 'none',
+                      fontFamily: 'var(--font-sans)',
+                    }}
+                  >
+                    {isNl ? 'plan je intake →' : 'book your intake →'}
+                  </a>
+                )}
+                {deal.brainsFirstUrl && (
+                  <a
+                    href={deal.brainsFirstUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'block', textAlign: 'center', padding: '11px 16px',
+                      border: '1px solid var(--eq-blue)', background: 'transparent',
+                      color: 'var(--eq-blue)', fontSize: 13, textDecoration: 'none',
+                      fontFamily: 'var(--font-sans)',
+                    }}
+                  >
+                    {isNl ? 'start je assessment →' : 'start your assessment →'}
+                  </a>
+                )}
+              </div>
+            )}
           </div>
+
           <Link
             href={`/dashboard/${deal.program}`}
             style={{

@@ -44,6 +44,7 @@ export default function PreviewPage({ params }: Props) {
     stageId: params.stage,
     brainsFirstUrl: null,
     stageDisplay,
+    stageHistory: [],
   }
 
   return (

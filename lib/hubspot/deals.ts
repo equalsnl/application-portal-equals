@@ -48,6 +48,9 @@ interface RawDeal {
     pipeline: string
     [key: string]: string
   }
+  propertiesWithHistory?: {
+    dealstage?: { value: string }[]
+  }
 }
 
 function getProgramSlugFromPipelineId(pipelineId: string): ProgramSlug | null {
@@ -72,6 +75,7 @@ export async function getDealsForContact(
       body: JSON.stringify({
         inputs: dealIds.map((id) => ({ id })),
         properties: ['dealstage', 'pipeline', BRAINSFIRST_PROPERTY],
+        propertiesWithHistory: ['dealstage'],
       }),
     }
   )
@@ -80,12 +84,16 @@ export async function getDealsForContact(
     .map((deal): ApplicationDeal | null => {
       const programSlug = getProgramSlugFromPipelineId(deal.properties.pipeline)
       if (!programSlug) return null
+      const stageHistory = (deal.propertiesWithHistory?.dealstage ?? [])
+        .map((h) => h.value)
+        .filter(Boolean)
       return {
         id: deal.id,
         program: programSlug,
         stageId: deal.properties.dealstage,
         brainsFirstUrl: deal.properties[BRAINSFIRST_PROPERTY] ?? null,
         stageDisplay: getStageDisplay(deal.properties.dealstage),
+        stageHistory,
       }
     })
     .filter((d): d is ApplicationDeal => d !== null)
