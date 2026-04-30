@@ -113,7 +113,7 @@ export default async function DashboardPage() {
     ? 'geen match'
     : activeStageDisplay.label
 
-  const showBanner = !hasSubmittedForm || isProfileIncomplete
+  const showBanner = (!hasSubmittedForm || isProfileIncomplete) && !deal.stageDisplay.denied
 
   return (
     <main style={{ padding: '48px 48px 96px' }}>
