@@ -40,7 +40,7 @@
   }
 
   body {
-    background-color: var(--eq-paper);
+    background-color: #fff;
     color: var(--eq-blue);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
