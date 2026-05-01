@@ -23,11 +23,13 @@ export async function GET(request: NextRequest) {
   }
 
   // PKCE flow (code) — OAuth or password recovery
+  // `next` carries the destination (e.g. /auth/set-password for recovery).
+  // Supabase does not append `type` in the PKCE callback URL, so we rely on
+  // the `next` param set in the original redirectTo.
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      const destination = type === 'recovery' ? '/auth/set-password' : next
-      return NextResponse.redirect(`${origin}${destination}`)
+      return NextResponse.redirect(`${origin}${next}`)
     }
   }
 
