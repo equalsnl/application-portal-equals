@@ -30,6 +30,20 @@ export function SignUpForm({ programSlug, onSuccess }: Props) {
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false)
+
+  if (awaitingConfirmation) {
+    return (
+      <div>
+        <p style={{ fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.65, marginBottom: 12 }}>
+          check your inbox
+        </p>
+        <p style={{ fontSize: 16, lineHeight: 1.6, color: 'var(--eq-blue)' }}>
+          we sent a confirmation link to <strong>{form.email}</strong>. click it to activate your account and go to your dashboard.
+        </p>
+      </div>
+    )
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -43,7 +57,7 @@ export function SignUpForm({ programSlug, onSuccess }: Props) {
         body: JSON.stringify({ ...form, programSlug }),
       })
 
-      let json: { error?: string; success?: boolean } = {}
+      let json: { error?: string; success?: boolean; confirmed?: boolean } = {}
       try {
         json = await res.json()
       } catch {
@@ -54,6 +68,12 @@ export function SignUpForm({ programSlug, onSuccess }: Props) {
 
       if (!res.ok) {
         setError(json.error ?? `something went wrong (${res.status}) — please try again.`)
+        return
+      }
+
+      if (json.confirmed === false) {
+        // Email confirmation required — show "check your inbox" instead of redirecting
+        setAwaitingConfirmation(true)
         return
       }
 

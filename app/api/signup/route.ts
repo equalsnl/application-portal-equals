@@ -41,10 +41,19 @@ export async function POST(req: Request) {
   }
 
   const supabase = createClient()
+  const origin = new URL(req.url).origin
 
   // 3. Create Supabase account (or sign in if account already exists)
   let userId: string
-  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({ email, password })
+  let confirmed = false // true when a session is immediately active (no email confirmation needed)
+
+  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${origin}/auth/confirm`,
+    },
+  })
 
   if (signUpError) {
     if (signUpError.message.toLowerCase().includes('already registered')) {
@@ -53,6 +62,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'account already exists — check your password.' }, { status: 400 })
       }
       userId = signInData.user.id
+      confirmed = true // signing in always produces an active session
     } else {
       return NextResponse.json({ error: signUpError.message }, { status: 500 })
     }
@@ -60,6 +70,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'failed to create account — please try again.' }, { status: 500 })
   } else {
     userId = signUpData.user.id
+    confirmed = !!signUpData.session // null session = email confirmation required
   }
 
   // 4. Store contact ID in Supabase profiles (upsert — handles re-signups)
@@ -72,5 +83,5 @@ export async function POST(req: Request) {
     // Non-fatal — session is active, user can still reach dashboard
   }
 
-  return NextResponse.json({ success: true })
+  return NextResponse.json({ success: true, confirmed })
 }
