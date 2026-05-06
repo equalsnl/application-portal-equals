@@ -1,6 +1,8 @@
 import { HubSpotMeeting } from '@/components/booking/HubSpotMeeting'
 
 export default function DutchScreeningPage() {
+  const url = process.env.NEXT_PUBLIC_BOOKING_DUTCH_SCREENING
+
   return (
     <main style={{ padding: '48px 48px 96px' }}>
       <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
@@ -16,9 +18,7 @@ export default function DutchScreeningPage() {
         pick a time that works for you and book your screening call directly.
       </p>
 
-      <HubSpotMeeting
-        url="https://meetings-eu1.hubspot.com/olga-krass?embed=true"
-      />
+      {url && <HubSpotMeeting url={url} />}
     </main>
   )
 }

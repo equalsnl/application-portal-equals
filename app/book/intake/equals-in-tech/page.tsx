@@ -1,6 +1,8 @@
 import { HubSpotMeeting } from '@/components/booking/HubSpotMeeting'
 
 export default function EitIntakePage() {
+  const url = process.env.NEXT_PUBLIC_BOOKING_EIT_INTAKE
+
   return (
     <main style={{ padding: '48px 48px 96px' }}>
       <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
@@ -16,9 +18,7 @@ export default function EitIntakePage() {
         kies een moment voor je intakegesprek en plan het direct in.
       </p>
 
-      <HubSpotMeeting
-        url="https://meetings-eu1.hubspot.com/danielle-harinck/intake?embed=true"
-      />
+      {url && <HubSpotMeeting url={url} />}
     </main>
   )
 }
