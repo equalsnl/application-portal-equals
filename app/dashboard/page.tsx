@@ -213,10 +213,8 @@ export default async function DashboardPage() {
             {(activeStageDisplay.hasScreeningCall || activeStageDisplay.hasBooking || (deal.brainsFirstUrl && !activeStageDisplay.denied)) && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20, paddingTop: 20, borderTop: '1px solid #E7E3D8' }}>
                 {activeStageDisplay.hasScreeningCall && programConfig?.screeningCallUrl && (
-                  <a
+                  <Link
                     href={programConfig.screeningCallUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     style={{
                       display: 'block', textAlign: 'center', padding: '11px 16px',
                       border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
@@ -225,13 +223,11 @@ export default async function DashboardPage() {
                     }}
                   >
                     {isNl ? 'plan je belafspraak →' : 'schedule a screening call →'}
-                  </a>
+                  </Link>
                 )}
                 {activeStageDisplay.hasBooking && programConfig?.intakeBookingUrl && (
-                  <a
+                  <Link
                     href={programConfig.intakeBookingUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     style={{
                       display: 'block', textAlign: 'center', padding: '11px 16px',
                       border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
@@ -240,7 +236,7 @@ export default async function DashboardPage() {
                     }}
                   >
                     {isNl ? 'plan je intake →' : 'book your intake →'}
-                  </a>
+                  </Link>
                 )}
                 {deal.brainsFirstUrl && !activeStageDisplay.denied && (
                   <a

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { StageDisplay } from '@/lib/types'
 
 interface Props {
@@ -26,10 +27,8 @@ export function NextActionPanel({ stageDisplay, lang = 'en', bookingUrl, screeni
       {hasButtons && (
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           {stageDisplay.hasBooking && bookingUrl && (
-            <a
+            <Link
               href={bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               style={{
                 display: 'inline-block',
                 padding: '11px 24px',
@@ -41,13 +40,11 @@ export function NextActionPanel({ stageDisplay, lang = 'en', bookingUrl, screeni
               }}
             >
               {isNl ? 'plan je intake →' : 'book your intake →'}
-            </a>
+            </Link>
           )}
           {stageDisplay.hasScreeningCall && screeningCallUrl && (
-            <a
+            <Link
               href={screeningCallUrl}
-              target="_blank"
-              rel="noopener noreferrer"
               style={{
                 display: 'inline-block',
                 padding: '11px 24px',
@@ -60,7 +57,7 @@ export function NextActionPanel({ stageDisplay, lang = 'en', bookingUrl, screeni
               }}
             >
               {isNl ? 'plan een belafspraak →' : 'book a screening call →'}
-            </a>
+            </Link>
           )}
         </div>
       )}
