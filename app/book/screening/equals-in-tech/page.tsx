@@ -16,16 +16,9 @@ export default function EitScreeningPage() {
         kies een tijd die jou uitkomt. je kunt terecht bij danielle of zenayda — kies de agenda met de meeste beschikbaarheid voor jou.
       </p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
-        <HubSpotMeeting
-          url="https://meetings-eu1.hubspot.com/danielle-harinck?embed=true"
-          label="danielle harinck"
-        />
-        <div style={{ borderTop: '1px solid var(--eq-line)' }} />
-        <HubSpotMeeting
-          url="https://meetings-eu1.hubspot.com/zenayda?embed=true"
-          label="zenayda"
-        />
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+        <HubSpotMeeting url="https://meetings-eu1.hubspot.com/danielle-harinck?embed=true" />
+        <HubSpotMeeting url="https://meetings-eu1.hubspot.com/zenayda?embed=true" />
       </div>
     </main>
   )
