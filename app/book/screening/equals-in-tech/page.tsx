@@ -13,7 +13,7 @@ export default function EitScreeningPage() {
         plan je belafspraak.
       </h1>
       <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--eq-blue)', opacity: 0.8, marginBottom: 48, maxWidth: '52ch' }}>
-        kies een tijd die jou uitkomt. je kunt terecht bij danielle of zenayda — kies de agenda met de meeste beschikbaarheid voor jou.
+        kies een tijd die jou uitkomt en plan je belafspraak direct in.
       </p>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>

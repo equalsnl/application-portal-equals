@@ -13,12 +13,11 @@ export default function DutchScreeningPage() {
         schedule a screening call.
       </h1>
       <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--eq-blue)', opacity: 0.8, marginBottom: 48, maxWidth: '52ch' }}>
-        pick a time that works for you for a short screening call with olga.
+        pick a time that works for you and book your screening call directly.
       </p>
 
       <HubSpotMeeting
         url="https://meetings-eu1.hubspot.com/olga-krass?embed=true"
-        label="olga krass"
       />
     </main>
   )

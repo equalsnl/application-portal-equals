@@ -13,12 +13,11 @@ export default function DutchIntakePage() {
         book your intake.
       </h1>
       <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--eq-blue)', opacity: 0.8, marginBottom: 48, maxWidth: '52ch' }}>
-        pick a time that works for you for your intake interview with olga.
+        pick a time that works for you and book your intake directly.
       </p>
 
       <HubSpotMeeting
         url="https://meetings-eu1.hubspot.com/olga-krass?embed=true"
-        label="olga krass"
       />
     </main>
   )

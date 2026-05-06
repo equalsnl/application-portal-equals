@@ -13,12 +13,11 @@ export default function EitIntakePage() {
         plan je intake.
       </h1>
       <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--eq-blue)', opacity: 0.8, marginBottom: 48, maxWidth: '52ch' }}>
-        kies een moment voor je intakegesprek met danielle.
+        kies een moment voor je intakegesprek en plan het direct in.
       </p>
 
       <HubSpotMeeting
         url="https://meetings-eu1.hubspot.com/danielle-harinck/intake?embed=true"
-        label="danielle harinck"
       />
     </main>
   )
