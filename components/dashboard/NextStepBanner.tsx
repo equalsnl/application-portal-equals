@@ -12,18 +12,12 @@ export function NextStepBanner({ deal, lang = 'en' }: Props) {
   const stageLabel = isNl && deal.stageDisplay.denied ? 'geen match' : deal.stageDisplay.label
 
   return (
-    <div style={{
+    <div className="dash-next-step" style={{
       background: 'var(--eq-blue)',
       borderRadius: 20,
-      padding: '40px 44px',
       marginBottom: 36,
     }}>
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: '1.5fr 1fr',
-        gap: 40,
-        alignItems: 'center',
-      }}>
+      <div className="dash-next-step-grid">
         {/* left column */}
         <div>
           <div style={{

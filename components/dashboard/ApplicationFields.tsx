@@ -188,12 +188,7 @@ export function ApplicationFields({ contactId, fields, values, programSlug = '' 
 
   return (
     <form onSubmit={handleSubmit}>
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gap: '28px 40px',
-        marginBottom: 32,
-      }}>
+      <div className="dash-fields-grid">
         {visibleFields.map((field) => {
           const wide = isWideField(field)
           const editable = isFieldEditable(field, savedValues[field.name] ?? '')

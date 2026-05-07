@@ -88,7 +88,7 @@ export function ProfileForm({
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '28px 40px', marginBottom: 32 }}>
+      <div className="dash-fields-grid">
         <div>
           <span style={labelStyle}>{isNl ? 'voornaam' : 'first name'}</span>
           {editing ? (

@@ -156,6 +156,60 @@
   }
 }
 
+/* Header logo row — compact on mobile */
+.dash-logo-row {
+  padding: 0 20px;
+  height: 64px;
+}
+
+@media (min-width: 768px) {
+  .dash-logo-row {
+    padding: 0 32px;
+    height: 92px;
+  }
+}
+
+/* Next step banner — responsive padding + stacking grid */
+.dash-next-step {
+  padding: 28px 24px;
+}
+
+@media (min-width: 640px) {
+  .dash-next-step {
+    padding: 40px 44px;
+  }
+}
+
+.dash-next-step-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (min-width: 640px) {
+  .dash-next-step-grid {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+}
+
+/* Application + profile fields grid — single col on mobile */
+.dash-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px 40px;
+  margin-bottom: 32px;
+}
+
+@media (min-width: 640px) {
+  .dash-fields-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 40px;
+  }
+}
+
 /* italic first letter — equals signature heading treatment */
 .first-letter-italic::first-letter {
   font-family: var(--font-serif);
