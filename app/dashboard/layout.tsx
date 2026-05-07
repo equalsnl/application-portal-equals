@@ -21,6 +21,7 @@ export default async function DashboardLayout({
 
   let firstName = 'there'
   let firstDealProgram: string | null = null
+  let showExam = false
 
   if (profile) {
     const [contact, deals] = await Promise.all([
@@ -28,12 +29,19 @@ export default async function DashboardLayout({
       getDealsForContact(profile.hubspot_contact_id),
     ])
     if (contact?.firstName) firstName = contact.firstName
-    if (deals.length > 0) firstDealProgram = deals[0].program
+    if (deals.length > 0) {
+      firstDealProgram = deals[0].program
+      try {
+        const { getProgramConfig } = await import('@/lib/config/programs')
+        const config = getProgramConfig(deals[0].program as import('@/lib/types').ProgramSlug)
+        showExam = config.showExam ?? false
+      } catch { /* unknown program */ }
+    }
   }
 
   return (
     <div style={{ background: '#fff', display: 'grid', gridTemplateColumns: '260px 1fr', minHeight: 'calc(100vh - 136px)' }}>
-      <DashboardSidebar firstName={firstName} programSlug={firstDealProgram} />
+      <DashboardSidebar firstName={firstName} programSlug={firstDealProgram} showExam={showExam} />
       {children}
     </div>
   )

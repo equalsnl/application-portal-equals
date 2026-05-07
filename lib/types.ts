@@ -14,6 +14,8 @@ export interface ProgramConfig {
   language: 'nl' | 'en'
   intakeBookingUrl?: string
   screeningCallUrl?: string
+  /** Show the Dutch intake exam tab in the dashboard sidebar */
+  showExam?: boolean
 }
 
 export interface HubSpotContact {

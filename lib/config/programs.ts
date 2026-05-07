@@ -18,6 +18,7 @@ export const PROGRAMS: ProgramConfig[] = [
     hubspotPipelineId: '52150743',
     intakeBookingUrl: '/book/intake/dutch',
     screeningCallUrl: '/book/screening/dutch',
+    showExam: true,
   },
   {
     slug: 'engineering',
@@ -27,6 +28,7 @@ export const PROGRAMS: ProgramConfig[] = [
     hubspotPipelineId: '1952197821',
     intakeBookingUrl: '/book/intake/dutch',
     screeningCallUrl: '/book/screening/dutch',
+    showExam: true,
   },
   {
     slug: 'childcare',
@@ -36,6 +38,7 @@ export const PROGRAMS: ProgramConfig[] = [
     hubspotPipelineId: '412599797',
     intakeBookingUrl: '/book/intake/dutch',
     screeningCallUrl: '/book/screening/dutch',
+    showExam: true,
   },
 ]
 
