@@ -189,9 +189,10 @@ export async function generateExamPDF(
     gap(12)
     txt(mark, MARGIN, y, { size: 9, font: bold, color: markColor })
     txt(s.answer || '(no answer)', MARGIN + 36, y, { size: 9, maxWidth: contentW - 60 })
-    if (!s.hasSubject)    { gap(12); txt(`  [x] missing subject (ik)`,                              MARGIN + 36, y, { size: 8, color: RED }) }
-    if (!s.hasAux)        { gap(12); txt(`  [x] missing auxiliary verb (heb/heeft/hebben)`,         MARGIN + 36, y, { size: 8, color: RED }) }
-    if (!s.hasParticiple) { gap(12); txt(`  [x] missing past participle (${s.expectedParticiple})`, MARGIN + 36, y, { size: 8, color: RED }) }
+    if (!s.hasSubject)              { gap(12); txt(`  [x] missing subject (ik)`,                              MARGIN + 36, y, { size: 8, color: RED }) }
+    if (!s.hasAux)                  { gap(12); txt(`  [x] missing auxiliary verb (heb/heeft/hebben)`,         MARGIN + 36, y, { size: 8, color: RED }) }
+    if (!s.hasParticiple)           { gap(12); txt(`  [x] missing past participle (${s.expectedParticiple})`, MARGIN + 36, y, { size: 8, color: RED }) }
+    if (s.missingKeywords.length > 0) { gap(12); txt(`  [x] missing required words: ${s.missingKeywords.join(', ')}`, MARGIN + 36, y, { size: 8, color: RED }) }
     gap(18)
   })
 

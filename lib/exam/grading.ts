@@ -9,6 +9,7 @@ export interface SentenceDetail {
   hasSubject: boolean
   hasAux: boolean
   hasParticiple: boolean
+  missingKeywords: string[]   // content words from the prompt that are absent
   expectedParticiple: string
   score: 0 | 1
 }
@@ -50,10 +51,27 @@ function gradeObjective(
 }
 
 // ── Schrijf A1 — sentence construction (4 pts) ────────────────────────────────
-// Award 1 pt per sentence that is first-person (ik), uses the correct auxiliary,
-// AND contains the expected past participle. All three are required.
+// Award 1 pt per sentence that:
+//   1. is first-person (ik)
+//   2. uses the correct perfectum auxiliary (heb/heeft/…)
+//   3. contains the expected past participle
+//   4. contains all required content words from the prompt
+//
+// Correct examples:
+//   s1_1 → "ik heb de hele dag gewerkt"
+//   s1_2 → "ik heb Nederlands geleerd"
+//   s1_3 → "ik heb een afspraak gemaakt met de buurvrouw"
+//   s1_4 → "ik heb op het strand gewandeld met de hond"
 
 const PERFECTUM_AUX = /\b(heb|hebt|heeft|hebben)\b/i
+
+// Words that MUST appear in the answer (all lowercase, word-boundary matched)
+const REQUIRED_KEYWORDS: Record<string, string[]> = {
+  s1_1: ['dag'],                        // "de hele dag"
+  s1_2: ['nederlands'],
+  s1_3: ['afspraak', 'buurvrouw'],
+  s1_4: ['strand', 'hond'],
+}
 
 function gradeSentences(answers: ExamAnswers): { score: number; sentences: string[] } {
   const ids = ['s1_1', 's1_2', 's1_3', 's1_4']
@@ -70,10 +88,13 @@ function gradeSentences(answers: ExamAnswers): { score: number; sentences: strin
   for (const id of ids) {
     const answer = (answers[id] ?? '').toLowerCase().trim()
     sentences.push(answers[id] ?? '')
-    const hasSubject    = /\bik\b/i.test(answer)
-    const hasAux        = PERFECTUM_AUX.test(answer)
-    const hasParticiple = answer.includes(expectedParticiples[id])
-    if (hasSubject && hasAux && hasParticiple) score++
+    const hasSubject      = /\bik\b/i.test(answer)
+    const hasAux          = PERFECTUM_AUX.test(answer)
+    const hasParticiple   = answer.includes(expectedParticiples[id])
+    const missingKeywords = (REQUIRED_KEYWORDS[id] ?? []).filter(
+      (w) => !new RegExp(`\\b${w}\\b`).test(answer),
+    )
+    if (hasSubject && hasAux && hasParticiple && missingKeywords.length === 0) score++
   }
 
   return { score, sentences }
@@ -149,18 +170,23 @@ const EMAIL_CRITERION_LABELS = [
 export function gradeWritingDetailed(answers: ExamAnswers): WritingGradeDetail {
   // Sentences
   const sentences: SentenceDetail[] = ['s1_1', 's1_2', 's1_3', 's1_4'].map((id) => {
-    const answer = (answers[id] ?? '').trim()
+    const answer        = (answers[id] ?? '').trim()
+    const lower         = answer.toLowerCase()
     const hasSubject    = /\bik\b/i.test(answer)
     const hasAux        = PERFECTUM_AUX.test(answer)
-    const hasParticiple = answer.toLowerCase().includes(EXPECTED_PARTICIPLES[id])
+    const hasParticiple = lower.includes(EXPECTED_PARTICIPLES[id])
+    const missingKeywords = (REQUIRED_KEYWORDS[id] ?? []).filter(
+      (w) => !new RegExp(`\\b${w}\\b`).test(lower),
+    )
     return {
       prompt: SENTENCE_PROMPTS[id],
       answer: answers[id] ?? '',
       hasSubject,
       hasAux,
       hasParticiple,
+      missingKeywords,
       expectedParticiple: EXPECTED_PARTICIPLES[id],
-      score: (hasSubject && hasAux && hasParticiple ? 1 : 0) as 0 | 1,
+      score: (hasSubject && hasAux && hasParticiple && missingKeywords.length === 0 ? 1 : 0) as 0 | 1,
     }
   })
 
