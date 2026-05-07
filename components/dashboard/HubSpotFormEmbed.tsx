@@ -6,10 +6,11 @@ interface Props {
   portalId: string
   formId: string
   email: string
+  programSlug: string
   lang?: 'nl' | 'en'
 }
 
-export function HubSpotFormEmbed({ portalId, formId, email, lang = 'en' }: Props) {
+export function HubSpotFormEmbed({ portalId, formId, email, programSlug, lang = 'en' }: Props) {
   const uid = useId().replace(/:/g, '')
 
   useEffect(() => {
@@ -27,7 +28,14 @@ export function HubSpotFormEmbed({ portalId, formId, email, lang = 'en' }: Props
           $form.find('input[name="email"]').val(email).trigger('change')
         },
         onFormSubmitted() {
-          window.location.reload()
+          // Record submission in Supabase so the portal reliably knows the form was filled
+          fetch('/api/mark-form-submitted', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ programSlug }),
+          }).finally(() => {
+            window.location.reload()
+          })
         },
       })
     }
@@ -42,7 +50,7 @@ export function HubSpotFormEmbed({ portalId, formId, email, lang = 'en' }: Props
       script.onload = mountForm
       document.head.appendChild(script)
     }
-  }, [portalId, formId, email, uid])
+  }, [portalId, formId, email, programSlug, uid])
 
   return (
     <div>

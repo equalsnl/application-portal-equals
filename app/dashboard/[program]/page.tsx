@@ -44,7 +44,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('hubspot_contact_id')
+    .select('hubspot_contact_id, form_submitted_programs')
     .eq('id', user.id)
     .single()
 
@@ -75,12 +75,15 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
     ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
     : {}
 
-  // Form is considered submitted if any substantive field (not phone/birthdate/LinkedIn)
-  // has a value — these only get filled when the application form is actually submitted.
+  // Form is considered submitted if the portal explicitly recorded the submission,
+  // OR (as fallback for contacts who applied via the website) if any substantive
+  // HubSpot property has a value.
   const values = fieldValues as Record<string, string>
+  const submittedPrograms: string[] = profile.form_submitted_programs ?? []
   const hasSubmittedForm = previewStage
     ? !previewStage.denied  // preview: show fields for non-denied stages
-    : formFields.some((f) => isFormSubmissionField(f) && values[f.name]?.trim())
+    : submittedPrograms.includes(params.program) ||
+      formFields.some((f) => isFormSubmissionField(f) && values[f.name]?.trim())
 
   // Replace {programName} placeholder in stage text
   const rawStageDisplay = previewStage ?? deal!.stageDisplay
@@ -140,6 +143,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
                 portalId={portalId}
                 formId={programConfig.hubspotFormId}
                 email={user.email!}
+                programSlug={params.program}
                 lang={lang}
               />
             ) : formFieldsError ? (
