@@ -90,7 +90,7 @@ export function LoginForm() {
         <span style={{ fontSize: '0.82rem', color: 'var(--eq-blue)', lineHeight: 1.5, opacity: 0.8 }}>
           i agree to the processing of my personal data in accordance with the{' '}
           <a
-            href="https://equals.nl/privacyverklaring"
+            href="https://equals.nl/privacybeleid/"
             target="_blank"
             rel="noopener noreferrer"
             style={{ color: 'var(--eq-blue)', textDecoration: 'underline' }}
