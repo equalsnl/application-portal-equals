@@ -34,7 +34,11 @@ export default function ForgotPasswordPage() {
     setLoading(false)
 
     if (resetError) {
-      setError(resetError.message || resetError.status?.toString() || JSON.stringify(resetError))
+      setError(
+        resetError.message ||
+        JSON.stringify(resetError, Object.getOwnPropertyNames(resetError)) ||
+        'unknown error — check supabase logs'
+      )
       return
     }
 
