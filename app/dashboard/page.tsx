@@ -38,7 +38,7 @@ export default async function DashboardPage() {
 
   if (!profile) {
     return (
-      <main style={{ padding: '48px 48px 96px' }}>
+      <main className="dash-main">
         <p style={{ color: 'var(--eq-blue)', opacity: 0.7 }}>
           no application found yet.{' '}
           <Link href="/apply" style={{ color: 'var(--eq-blue)', borderBottom: '1px solid var(--eq-blue)' }}>
@@ -58,13 +58,13 @@ export default async function DashboardPage() {
 
   if (deals.length === 0) {
     return (
-      <main style={{ padding: '48px 48px 96px' }}>
+      <main className="dash-main">
         <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
           welcome back
         </span>
         <h1
-          className="first-letter-italic"
-          style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 48, margin: '10px 0 32px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
+          className="first-letter-italic dash-h1"
+          style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.0 }}
         >
           hi {firstName}.
         </h1>
@@ -120,14 +120,14 @@ export default async function DashboardPage() {
   const showBanner = (!hasSubmittedForm || isProfileIncomplete) && !deal.stageDisplay.denied
 
   return (
-    <main style={{ padding: '48px 48px 96px' }}>
+    <main className="dash-main">
       {/* eyebrow + heading */}
       <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
         {isNl ? 'welkom terug' : 'welcome back'}
       </span>
       <h1
-        className="first-letter-italic"
-        style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 48, margin: '10px 0 32px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
+        className="first-letter-italic dash-h1"
+        style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.0 }}
       >
         hi {firstName}.
       </h1>
@@ -138,15 +138,16 @@ export default async function DashboardPage() {
           href={`/dashboard/${deal.program}`}
           style={{
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'space-between',
-            padding: '16px 24px',
+            padding: '16px 20px',
             marginBottom: 28,
             background: '#FEE937',
             color: 'var(--eq-blue)',
             textDecoration: 'none',
             fontSize: 14,
-            gap: 16,
+            gap: 12,
+            flexWrap: 'wrap' as const,
           }}
         >
           <span>
@@ -168,7 +169,7 @@ export default async function DashboardPage() {
       <NextStepBanner deal={{ ...deal, stageDisplay: activeStageDisplay }} lang={lang} />
 
       {/* two-col grid: timeline + details */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 36 }}>
+      <div className="dash-grid-2col">
         {/* application timeline */}
         <div>
           <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>

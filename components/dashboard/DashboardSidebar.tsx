@@ -1,6 +1,7 @@
 'use client'
 
 import type React from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -42,6 +43,18 @@ const IconPencil = () => (
   </svg>
 )
 
+const IconMenu = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <path d="M4 6h16M4 12h16M4 18h16"/>
+  </svg>
+)
+
+const IconClose = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <path d="M18 6 6 18M6 6l12 12"/>
+  </svg>
+)
+
 const CONTACT_EMAIL: Record<string, string> = {
   'equals-in-tech': 'equalsintech@equals.nl',
   'dutch-it':       'dutch@equals.nl',
@@ -52,6 +65,7 @@ const CONTACT_EMAIL: Record<string, string> = {
 const NL_PROGRAMS = new Set(['equals-in-tech'])
 
 export function DashboardSidebar({ firstName: _firstName, programSlug, showExam }: Props) {
+  const [mobileOpen, setMobileOpen] = useState(false)
   const contactEmail = programSlug ? (CONTACT_EMAIL[programSlug] ?? 'admissions@equals.nl') : 'admissions@equals.nl'
   const pathname = usePathname()
   const isNl = programSlug ? NL_PROGRAMS.has(programSlug) : false
@@ -65,7 +79,10 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam 
 
   const profileNavItem = { href: '/dashboard/profile', label: isNl ? 'profiel' : 'profile', icon: <IconUser /> }
 
-  const renderNavLink = (item: { href: string; label: string; icon: React.JSX.Element }) => {
+  const renderNavLink = (
+    item: { href: string; label: string; icon: React.JSX.Element },
+    onClick?: () => void,
+  ) => {
     const isActive = item.href === '/dashboard'
       ? pathname === '/dashboard'
       : pathname.startsWith(item.href)
@@ -73,6 +90,7 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam 
       <Link
         key={item.href}
         href={item.href}
+        onClick={onClick}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -93,28 +111,13 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam 
     )
   }
 
-  return (
-    <aside style={{
-      borderRight: '1px solid #E7E3D8',
-      padding: '36px 24px',
-      background: '#fff',
-    }}>
-      <span style={{
-        fontSize: 11,
-        letterSpacing: '0.18em',
-        textTransform: 'uppercase' as const,
-        color: 'var(--eq-blue)',
-        opacity: 0.75,
-      }}>
-        {isNl ? 'jouw portaal' : 'your portal'}
-      </span>
-
+  // Shared nav + support block — used by both desktop and mobile drawer
+  const NavContent = ({ onNavigate }: { onNavigate?: () => void }) => (
+    <>
       <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 20 }}>
-        {mainNavItems.map(renderNavLink)}
-
-        {showExam && renderNavLink({ href: '/dashboard/exam', label: 'test your dutch', icon: <IconPencil /> })}
-
-        {renderNavLink(profileNavItem)}
+        {mainNavItems.map((item) => renderNavLink(item, onNavigate))}
+        {showExam && renderNavLink({ href: '/dashboard/exam', label: 'test your dutch', icon: <IconPencil /> }, onNavigate)}
+        {renderNavLink(profileNavItem, onNavigate)}
       </nav>
 
       <hr style={{ height: 1, background: '#E7E3D8', border: 0, margin: '28px 0' }} />
@@ -158,6 +161,81 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam 
           {contactEmail}
         </a>
       </div>
-    </aside>
+    </>
+  )
+
+  return (
+    <>
+      {/* ── Desktop sidebar (md+) ────────────────────────────────────────────── */}
+      <aside className="hidden md:block" style={{
+        borderRight: '1px solid #E7E3D8',
+        padding: '36px 24px',
+        background: '#fff',
+      }}>
+        <span style={{
+          fontSize: 11,
+          letterSpacing: '0.18em',
+          textTransform: 'uppercase' as const,
+          color: 'var(--eq-blue)',
+          opacity: 0.75,
+        }}>
+          {isNl ? 'jouw portaal' : 'your portal'}
+        </span>
+        <NavContent />
+      </aside>
+
+      {/* ── Mobile top bar + collapsible drawer (< md) ──────────────────────── */}
+      <div className="md:hidden" style={{
+        background: '#fff',
+        borderBottom: '1px solid #E7E3D8',
+        position: 'sticky',
+        top: 0,
+        zIndex: 40,
+      }}>
+        {/* Top bar */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '14px 20px',
+        }}>
+          <span style={{
+            fontSize: 11,
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase' as const,
+            color: 'var(--eq-blue)',
+            opacity: 0.75,
+          }}>
+            {isNl ? 'jouw portaal' : 'your portal'}
+          </span>
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? 'close menu' : 'open menu'}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--eq-blue)',
+              display: 'flex',
+              alignItems: 'center',
+              padding: 4,
+            }}
+          >
+            {mobileOpen ? <IconClose /> : <IconMenu />}
+          </button>
+        </div>
+
+        {/* Drawer */}
+        {mobileOpen && (
+          <div style={{
+            padding: '4px 20px 28px',
+            borderTop: '1px solid #E7E3D8',
+            background: '#fff',
+          }}>
+            <NavContent onNavigate={() => setMobileOpen(false)} />
+          </div>
+        )}
+      </div>
+    </>
   )
 }

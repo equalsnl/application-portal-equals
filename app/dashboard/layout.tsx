@@ -40,7 +40,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div style={{ background: '#fff', display: 'grid', gridTemplateColumns: '260px 1fr', minHeight: 'calc(100vh - 136px)' }}>
+    <div className="bg-white md:grid md:grid-cols-[260px_1fr]" style={{ minHeight: 'calc(100vh - 136px)' }}>
       <DashboardSidebar firstName={firstName} programSlug={firstDealProgram} showExam={showExam} />
       {children}
     </div>

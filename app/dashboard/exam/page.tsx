@@ -386,8 +386,8 @@ function ResultView({ result }: { result: ExamResult }) {
         result
       </span>
       <h1
-        className="first-letter-italic"
-        style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 42, margin: '10px 0 8px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
+        className="first-letter-italic dash-h1"
+        style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, margin: '10px 0 8px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
       >
         test complete.
       </h1>
@@ -396,12 +396,12 @@ function ResultView({ result }: { result: ExamResult }) {
       </p>
 
       {/* Score card */}
-      <div style={{ background: 'var(--eq-blue)', color: '#fff', padding: '32px 36px', marginBottom: 32, display: 'flex', alignItems: 'center', gap: 32 }}>
+      <div className="dash-score-card" style={{ background: 'var(--eq-blue)', color: '#fff', marginBottom: 32 }}>
         <div>
           <div style={{ fontSize: 56, fontFamily: 'var(--font-serif)', fontWeight: 500, lineHeight: 1 }}>{result.languageLevel}</div>
           <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>language level</div>
         </div>
-        <div style={{ width: 1, alignSelf: 'stretch', background: 'rgba(255,255,255,0.2)' }} />
+        <div className="dash-score-divider" style={{ background: 'rgba(255,255,255,0.2)' }} />
         <div>
           <div style={{ fontSize: 42, fontFamily: 'var(--font-serif)', fontWeight: 500, lineHeight: 1 }}>{result.totalScore}<span style={{ fontSize: 20, opacity: 0.6 }}>/{result.maxScore}</span></div>
           <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>{pct}% total score</div>
@@ -509,7 +509,7 @@ export default function ExamPage() {
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <main style={{ padding: '48px 48px 96px', maxWidth: 740 }}>
+    <main className="dash-main" style={{ maxWidth: 740 }}>
 
       {/* Tab-switch warning banner */}
       {warningVisible && (
@@ -531,8 +531,8 @@ export default function ExamPage() {
       {phase.name === 'intro' && (
         <div>
           <h1
-            className="first-letter-italic"
-            style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 42, margin: '0 0 12px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
+            className="first-letter-italic dash-h1"
+            style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, margin: '0 0 12px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
           >
             dutch language test.
           </h1>

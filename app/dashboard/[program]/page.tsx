@@ -97,12 +97,12 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 
   return (
-    <main style={{ padding: '48px 48px 96px' }}>
+    <main className="dash-main">
       <a href="/dashboard" style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, display: 'block', marginBottom: 24, textDecoration: 'none' }}>
         {lang === 'nl' ? '← terug naar overzicht' : '← back to overview'}
       </a>
 
-      <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 32 }}>
+      <h1 className="dash-h1" style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, letterSpacing: '-0.02em' }}>
         {programConfig.name.toLowerCase()}
       </h1>
 

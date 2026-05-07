@@ -74,6 +74,88 @@
   }
 }
 
+/* ── Dashboard responsive layout ──────────────────────────────────────────── */
+
+.dash-main {
+  padding: 24px 20px 60px;
+}
+
+@media (min-width: 768px) {
+  .dash-main {
+    padding: 48px 48px 96px;
+  }
+}
+
+/* Responsive h1 for dashboard pages */
+.dash-h1 {
+  font-size: 32px;
+  margin: 8px 0 24px;
+}
+
+@media (min-width: 768px) {
+  .dash-h1 {
+    font-size: 48px;
+    margin: 10px 0 32px;
+  }
+}
+
+/* Two-column overview grid → single column on mobile */
+.dash-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .dash-grid-2col {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 36px;
+  }
+}
+
+/* Profile incomplete banner — stack on very small screens */
+.dash-banner {
+  flex-wrap: wrap;
+}
+
+.dash-banner > span:last-child {
+  white-space: normal;
+}
+
+@media (min-width: 480px) {
+  .dash-banner > span:last-child {
+    white-space: nowrap;
+  }
+}
+
+/* Score card — stacks vertically on mobile */
+.dash-score-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 24px;
+}
+
+.dash-score-divider {
+  width: 100%;
+  height: 1px;
+}
+
+@media (min-width: 480px) {
+  .dash-score-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+    padding: 32px 36px;
+  }
+
+  .dash-score-divider {
+    width: 1px;
+    height: auto;
+    align-self: stretch;
+  }
+}
+
 /* italic first letter — equals signature heading treatment */
 .first-letter-italic::first-letter {
   font-family: var(--font-serif);
