@@ -6,6 +6,7 @@ import { ANSWER_KEYS, MAX_SCORES, TOTAL_MAX_SCORE } from './questions'
 export interface SentenceDetail {
   prompt: string
   answer: string
+  hasSubject: boolean
   hasAux: boolean
   hasParticiple: boolean
   expectedParticiple: string
@@ -49,7 +50,8 @@ function gradeObjective(
 }
 
 // ── Schrijf A1 — sentence construction (4 pts) ────────────────────────────────
-// Award 1 pt per sentence that contains 'heb' (any conjugation) AND the expected past participle.
+// Award 1 pt per sentence that is first-person (ik), uses the correct auxiliary,
+// AND contains the expected past participle. All three are required.
 
 const PERFECTUM_AUX = /\b(heb|hebt|heeft|hebben)\b/i
 
@@ -68,9 +70,10 @@ function gradeSentences(answers: ExamAnswers): { score: number; sentences: strin
   for (const id of ids) {
     const answer = (answers[id] ?? '').toLowerCase().trim()
     sentences.push(answers[id] ?? '')
-    const hasAux = PERFECTUM_AUX.test(answer)
+    const hasSubject    = /\bik\b/i.test(answer)
+    const hasAux        = PERFECTUM_AUX.test(answer)
     const hasParticiple = answer.includes(expectedParticiples[id])
-    if (hasAux && hasParticiple) score++
+    if (hasSubject && hasAux && hasParticiple) score++
   }
 
   return { score, sentences }
@@ -96,23 +99,27 @@ function gradeFreeWriting(text: string): number {
 
 // ── Schrijf A2 — email (5 pts) ────────────────────────────────────────────────
 // Checklist-based. Each criterion = 1 pt.
+// Using functions so compound checks (e.g. "ik" + rescheduling word) are possible
+// without matching instruction text that the candidate might have copy-pasted.
 
-const EMAIL_CRITERIA = [
+const RESCHEDULE_RE = /\b(verzetten|verplaatsen|uitstellen|andere\s+dag|andere\s+tijd|niet\s+komen|niet\s+kan|kan\s+niet)\b/i
+
+const EMAIL_CRITERIA: Array<{ test: (t: string) => boolean }> = [
   // 1. Has a greeting
-  { test: /\b(beste|hallo|dag|geachte)\b/i },
-  // 2. Mentions rescheduling / can't make it
-  { test: /\b(verzetten|verplaatsen|uitstellen|andere\s+dag|andere\s+tijd|niet\s+komen|niet\s+kan|kan\s+niet)\b/i },
+  { test: (t) => /\b(beste|hallo|dag|geachte)\b/i.test(t) },
+  // 2. Mentions rescheduling in first person (requires "ik" so instruction copy-paste doesn't score)
+  { test: (t) => /\bik\b/i.test(t) && RESCHEDULE_RE.test(t) },
   // 3. Gives a reason
-  { test: /\b(want|omdat|helaas|spijt|sorry|maar|niet\s+mogelijk)\b/i },
-  // 4. Proposes a new date or time
-  { test: /\b(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|\d{1,2}\s*(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)|\d{1,2}[\/\-]\d{1,2}|volgende\s+week|nieuwe\s+datum|uur)\b/i },
+  { test: (t) => /\b(want|omdat|helaas|spijt|sorry|maar|niet\s+mogelijk)\b/i.test(t) },
+  // 4. Proposes an actual day, date, or time — "nieuwe datum" removed (appears in instructions)
+  { test: (t) => /\b(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|\d{1,2}\s*(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)|\d{1,2}[\/\-]\d{1,2}|volgende\s+week|uur)\b/i.test(t) },
   // 5. Has a closing
-  { test: /\b(groet|vriendelijk|bedankt|dank|tot\s+ziens|met\s+vriendelijke)\b/i },
+  { test: (t) => /\b(groet|vriendelijk|bedankt|dank|tot\s+ziens|met\s+vriendelijke)\b/i.test(t) },
 ]
 
 function gradeEmail(text: string): number {
   if (!text?.trim()) return 0
-  return EMAIL_CRITERIA.reduce((score, { test }) => score + (test.test(text) ? 1 : 0), 0)
+  return EMAIL_CRITERIA.reduce((score, { test }) => score + (test(text) ? 1 : 0), 0)
 }
 
 // ── Detailed writing breakdown (preview only) ─────────────────────────────────
@@ -143,15 +150,17 @@ export function gradeWritingDetailed(answers: ExamAnswers): WritingGradeDetail {
   // Sentences
   const sentences: SentenceDetail[] = ['s1_1', 's1_2', 's1_3', 's1_4'].map((id) => {
     const answer = (answers[id] ?? '').trim()
-    const hasAux = PERFECTUM_AUX.test(answer)
+    const hasSubject    = /\bik\b/i.test(answer)
+    const hasAux        = PERFECTUM_AUX.test(answer)
     const hasParticiple = answer.toLowerCase().includes(EXPECTED_PARTICIPLES[id])
     return {
       prompt: SENTENCE_PROMPTS[id],
       answer: answers[id] ?? '',
+      hasSubject,
       hasAux,
       hasParticiple,
       expectedParticiple: EXPECTED_PARTICIPLES[id],
-      score: (hasAux && hasParticiple ? 1 : 0) as 0 | 1,
+      score: (hasSubject && hasAux && hasParticiple ? 1 : 0) as 0 | 1,
     }
   })
 
@@ -165,7 +174,7 @@ export function gradeWritingDetailed(answers: ExamAnswers): WritingGradeDetail {
   const emailText = answers['s2_email'] ?? ''
   const criteria: EmailCriterion[] = EMAIL_CRITERIA.map((c, i) => ({
     label: EMAIL_CRITERION_LABELS[i],
-    matched: c.test.test(emailText),
+    matched: c.test(emailText),
   }))
   const emailScore = criteria.filter((c) => c.matched).length
 
