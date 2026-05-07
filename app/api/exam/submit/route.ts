@@ -80,8 +80,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'db_error' }, { status: 500 })
   }
 
-  // ── HubSpot: generate PDF + update deal ─────────────────────────────────────
-  // Non-fatal — result is already safe in Supabase
+  // ── HubSpot: update deal scores + generate PDF ──────────────────────────────
+  // Non-fatal — result is already safe in Supabase.
+  // Scores and PDF are patched separately so a PDF failure never blocks the scores.
   try {
     const { data: profile } = await admin
       .from('profiles')
@@ -92,39 +93,14 @@ export async function POST(req: Request) {
     if (profile?.hubspot_contact_id) {
       const contactId = profile.hubspot_contact_id
 
-      // Fetch contact name and deals in parallel
       const [contact, deals] = await Promise.all([
         getContact(contactId).catch(() => null),
         getDealsForContact(contactId).catch(() => []),
       ])
 
-      const candidateName = contact
-        ? `${contact.firstName ?? ''} ${contact.lastName ?? ''}`.trim() || 'Onbekend'
-        : 'Onbekend'
-
-      // Find the deal for a language intake program
       const deal = deals.find((d) => EXAM_PROGRAM_SLUGS.has(d.program))
 
-      // Generate PDF — dynamic imports keep the module-load failure non-fatal
-      const { renderToBuffer } = await import('@react-pdf/renderer')
-      const { ExamResultPDF } = await import('@/lib/exam/pdf')
-      const pdfBuffer = await renderToBuffer(
-        React.createElement(ExamResultPDF, { candidateName, result, detail }) as unknown as Parameters<typeof renderToBuffer>[0]
-      ) as Buffer
-
-      // Build a clean filename: intake-firstname-lastname-YYYY-MM-DD.pdf
-      const datePart = new Date(result.completedAt).toISOString().slice(0, 10)
-      const namePart = candidateName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-      const fileName = `intake-${namePart}-${datePart}.pdf`
-
-      // Upload to HubSpot Files
-      const pdfUrl = await uploadExamPDF(pdfBuffer, fileName)
-
-      // Patch deal with the 3 intake properties
-      // Create these in HubSpot before going live:
-      //   dutch_intake_a1_score — Number — on Deal
-      //   dutch_intake_a2_score — Number — on Deal
-      //   dutch_intake_exam_pdf — File   — on Deal
+      // ── Step 1: patch scores (fast, always runs) ──────────────────────────
       if (deal) {
         await hubspotFetch(`/crm/v3/objects/deals/${deal.id}`, {
           method: 'PATCH',
@@ -132,10 +108,39 @@ export async function POST(req: Request) {
             properties: {
               dutch_intake_a1_score: a1Score,
               dutch_intake_a2_score: a2Score,
-              dutch_intake_exam_pdf: pdfUrl,
             },
           }),
         })
+      }
+
+      // ── Step 2: generate PDF + patch URL (can fail independently) ─────────
+      try {
+        const candidateName = contact
+          ? `${contact.firstName ?? ''} ${contact.lastName ?? ''}`.trim() || 'Onbekend'
+          : 'Onbekend'
+
+        const { renderToBuffer } = await import('@react-pdf/renderer')
+        const { ExamResultPDF } = await import('@/lib/exam/pdf')
+        const pdfBuffer = await renderToBuffer(
+          React.createElement(ExamResultPDF, { candidateName, result, detail }) as unknown as Parameters<typeof renderToBuffer>[0]
+        ) as Buffer
+
+        const datePart = new Date(result.completedAt).toISOString().slice(0, 10)
+        const namePart = candidateName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+        const fileName = `intake-${namePart}-${datePart}.pdf`
+
+        const pdfUrl = await uploadExamPDF(pdfBuffer, fileName)
+
+        if (deal) {
+          await hubspotFetch(`/crm/v3/objects/deals/${deal.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              properties: { dutch_intake_exam_pdf: pdfUrl },
+            }),
+          })
+        }
+      } catch (pdfErr) {
+        console.error('exam PDF generation/upload failed', pdfErr)
       }
     }
   } catch (err) {
