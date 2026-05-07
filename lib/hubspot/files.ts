@@ -19,7 +19,6 @@ export async function uploadExamPDF(
   )
   formData.append('options', JSON.stringify({
     access: 'PRIVATE',
-    ttl: 'P24M',
     overwrite: false,
     duplicateValidationStrategy: 'NONE',
     duplicateValidationScope: 'ENTIRE_PORTAL',
