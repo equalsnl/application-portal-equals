@@ -51,13 +51,10 @@ function gradeObjective(
 }
 
 // ── Schrijf A1 — sentence construction (4 pts) ────────────────────────────────
-// Award 1 pt per sentence that:
-//   1. is first-person (ik)
-//   2. uses the correct perfectum auxiliary (heb/heeft/…)
-//   3. contains the expected past participle
-//   4. contains all required content words from the prompt
+// Award 1 pt per sentence whose gist matches the expected answer.
+// Spelling mistakes are tolerated via Levenshtein distance.
 //
-// Correct examples:
+// Expected answers:
 //   s1_1 → "ik heb de hele dag gewerkt"
 //   s1_2 → "ik heb Nederlands geleerd"
 //   s1_3 → "ik heb een afspraak gemaakt met de buurvrouw"
@@ -65,12 +62,33 @@ function gradeObjective(
 
 const PERFECTUM_AUX = /\b(heb|hebt|heeft|hebben)\b/i
 
-// Words that MUST appear in the answer (all lowercase, word-boundary matched)
+// Key content words that must be present (fuzzy-matched, spelling errors tolerated)
 const REQUIRED_KEYWORDS: Record<string, string[]> = {
-  s1_1: ['dag'],                        // "de hele dag"
+  s1_1: ['dag'],
   s1_2: ['nederlands'],
   s1_3: ['afspraak', 'buurvrouw'],
   s1_4: ['strand', 'hond'],
+}
+
+function levenshtein(a: string, b: string): number {
+  const m = a.length, n = b.length
+  const dp: number[][] = Array.from({ length: m + 1 }, (_, i) =>
+    Array.from({ length: n + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  )
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
+    }
+  }
+  return dp[m][n]
+}
+
+// Returns true if any token in `text` is within edit-distance tolerance of `word`
+function fuzzyContains(text: string, word: string): boolean {
+  const maxDist = word.length <= 4 ? 0 : word.length <= 7 ? 1 : 2
+  return text.split(/\s+/).some((token) => levenshtein(token, word) <= maxDist)
 }
 
 function gradeSentences(answers: ExamAnswers): { score: number; sentences: string[] } {
@@ -92,7 +110,7 @@ function gradeSentences(answers: ExamAnswers): { score: number; sentences: strin
     const hasAux          = PERFECTUM_AUX.test(answer)
     const hasParticiple   = answer.includes(expectedParticiples[id])
     const missingKeywords = (REQUIRED_KEYWORDS[id] ?? []).filter(
-      (w) => !new RegExp(`\\b${w}\\b`).test(answer),
+      (w) => !fuzzyContains(answer, w),
     )
     if (hasSubject && hasAux && hasParticiple && missingKeywords.length === 0) score++
   }
@@ -176,7 +194,7 @@ export function gradeWritingDetailed(answers: ExamAnswers): WritingGradeDetail {
     const hasAux        = PERFECTUM_AUX.test(answer)
     const hasParticiple = lower.includes(EXPECTED_PARTICIPLES[id])
     const missingKeywords = (REQUIRED_KEYWORDS[id] ?? []).filter(
-      (w) => !new RegExp(`\\b${w}\\b`).test(lower),
+      (w) => !fuzzyContains(lower, w),
     )
     return {
       prompt: SENTENCE_PROMPTS[id],
