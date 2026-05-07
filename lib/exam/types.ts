@@ -82,10 +82,13 @@ export interface SectionScore {
   max: number
 }
 
+export type LanguageLevel = 'A1' | 'A1-A2' | 'A2'
+
 export interface ExamResult {
   totalScore: number
   maxScore: number
   sectionScores: Record<ExamSectionId, SectionScore>
+  languageLevel: LanguageLevel
   /** Raw written answers, stored verbatim for staff review */
   writtenAnswers: {
     schrijf_a1_sentences: string[]

@@ -108,6 +108,7 @@ export async function POST(req: Request) {
             properties: {
               dutch_intake_a1_score: a1Score,
               dutch_intake_a2_score: a2Score,
+              dutch_intake_level: result.languageLevel,
             },
           }),
         })

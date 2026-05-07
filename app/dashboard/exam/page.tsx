@@ -398,13 +398,13 @@ function ResultView({ result }: { result: ExamResult }) {
       {/* Score card */}
       <div style={{ background: 'var(--eq-blue)', color: '#fff', padding: '32px 36px', marginBottom: 32, display: 'flex', alignItems: 'center', gap: 32 }}>
         <div>
-          <div style={{ fontSize: 56, fontFamily: 'var(--font-serif)', fontWeight: 500, lineHeight: 1 }}>{result.totalScore}</div>
-          <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>out of {result.maxScore} points</div>
+          <div style={{ fontSize: 56, fontFamily: 'var(--font-serif)', fontWeight: 500, lineHeight: 1 }}>{result.languageLevel}</div>
+          <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>language level</div>
         </div>
         <div style={{ width: 1, alignSelf: 'stretch', background: 'rgba(255,255,255,0.2)' }} />
         <div>
-          <div style={{ fontSize: 42, fontFamily: 'var(--font-serif)', fontWeight: 500, lineHeight: 1 }}>{pct}%</div>
-          <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>total score</div>
+          <div style={{ fontSize: 42, fontFamily: 'var(--font-serif)', fontWeight: 500, lineHeight: 1 }}>{result.totalScore}<span style={{ fontSize: 20, opacity: 0.6 }}>/{result.maxScore}</span></div>
+          <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>{pct}% total score</div>
         </div>
       </div>
 

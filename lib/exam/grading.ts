@@ -1,4 +1,4 @@
-import type { ExamAnswers, ExamResult, ExamSectionId, SectionScore } from './types'
+import type { ExamAnswers, ExamResult, ExamSectionId, LanguageLevel, SectionScore } from './types'
 import { ANSWER_KEYS, MAX_SCORES, TOTAL_MAX_SCORE } from './questions'
 
 // ── Detailed breakdown types (used by preview grading inspector) ──────────────
@@ -176,6 +176,17 @@ export function gradeWritingDetailed(answers: ExamAnswers): WritingGradeDetail {
   }
 }
 
+// ── Language level ────────────────────────────────────────────────────────────
+// A1  — a1Score < 16/26 (below 60%), regardless of A2
+// A1-A2 — a1Score ≥ 16 but a2Score < 15/24 (A2 below 60%)
+// A2  — a1Score ≥ 16 AND a2Score ≥ 15
+
+export function getLanguageLevel(a1Score: number, a2Score: number): LanguageLevel {
+  if (a1Score < 16) return 'A1'
+  if (a2Score < 15) return 'A1-A2'
+  return 'A2'
+}
+
 // ── Main grading function ─────────────────────────────────────────────────────
 
 export function gradeExam(
@@ -217,10 +228,14 @@ export function gradeExam(
 
   const totalScore = Object.values(sectionScores).reduce((sum, s) => sum + s.score, 0)
 
+  const a1Score = luister_a1_score + lees_a1_score + schrijf_a1_score
+  const a2Score = luister_a2_score + lees_a2_score + schrijf_a2_score
+
   return {
     totalScore,
     maxScore: TOTAL_MAX_SCORE,
     sectionScores,
+    languageLevel: getLanguageLevel(a1Score, a2Score),
     writtenAnswers: {
       schrijf_a1_sentences: sentences,
       schrijf_a1_free: answers['s1_free'] ?? '',
