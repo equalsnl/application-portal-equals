@@ -187,12 +187,17 @@
   align-items: start;
 }
 
+/* Mobile: show application info above the next step */
+.dash-next-step-info { order: -1; }
+
 @media (min-width: 640px) {
   .dash-next-step-grid {
     grid-template-columns: 1.5fr 1fr;
     gap: 40px;
     align-items: center;
   }
+  /* Desktop: reset to natural order — next step left, info right */
+  .dash-next-step-info { order: 0; }
 }
 
 /* Application + profile fields grid — single col on mobile */
