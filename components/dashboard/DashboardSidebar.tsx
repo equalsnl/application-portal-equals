@@ -65,7 +65,7 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam 
 
   const profileNavItem = { href: '/dashboard/profile', label: isNl ? 'profiel' : 'profile', icon: <IconUser /> }
 
-  const renderNavLink = (item: { href: string; label: string; icon: React.ReactNode }) => {
+  const renderNavLink = (item: { href: string; label: string; icon: React.JSX.Element }) => {
     const isActive = item.href === '/dashboard'
       ? pathname === '/dashboard'
       : pathname.startsWith(item.href)
@@ -112,23 +112,7 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: 2, marginTop: 20 }}>
         {mainNavItems.map(renderNavLink)}
 
-        {showExam && (
-          <div style={{ marginTop: 8 }}>
-            <span style={{
-              display: 'block',
-              fontSize: 10,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase' as const,
-              color: 'var(--eq-blue)',
-              opacity: 0.45,
-              paddingLeft: 12,
-              marginBottom: 2,
-            }}>
-              language test
-            </span>
-            {renderNavLink({ href: '/dashboard/exam', label: 'test your dutch', icon: <IconPencil /> })}
-          </div>
-        )}
+        {showExam && renderNavLink({ href: '/dashboard/exam', label: 'test your dutch', icon: <IconPencil /> })}
 
         {renderNavLink(profileNavItem)}
       </nav>
