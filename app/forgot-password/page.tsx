@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 
 const labelStyle = { fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'var(--eq-blue)' }
 const inputStyle = {
@@ -26,22 +25,26 @@ export default function ForgotPasswordPage() {
     setLoading(true)
     setError(null)
 
-    const supabase = createClient()
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/confirm?next=/auth/set-password`,
-    })
+    try {
+      const res = await fetch('/api/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
 
-    setLoading(false)
-
-    if (resetError) {
-      setError(
-        resetError.message ||
-        JSON.stringify(resetError, Object.getOwnPropertyNames(resetError)) ||
-        'unknown error — check supabase logs'
-      )
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}))
+        setError(json.error ?? 'something went wrong — please try again.')
+        setLoading(false)
+        return
+      }
+    } catch {
+      setError('could not reach the server — check your connection and try again.')
+      setLoading(false)
       return
     }
 
+    setLoading(false)
     setSent(true)
   }
 
