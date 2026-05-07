@@ -1,15 +1,13 @@
 import { NextResponse } from 'next/server'
-import React from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { gradeExam, gradeWritingDetailed } from '@/lib/exam/grading'
+import { generateExamPDF } from '@/lib/exam/generate-pdf'
 import { getContact } from '@/lib/hubspot/contacts'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { hubspotFetch } from '@/lib/hubspot/client'
 import { uploadExamPDF } from '@/lib/hubspot/files'
 import type { ExamAnswers } from '@/lib/exam/types'
-// NOTE: @react-pdf/renderer and ExamResultPDF are loaded dynamically inside the
-// HubSpot sync block so that a module-load failure in serverless is non-fatal.
 
 // Programs that use the language intake exam
 const EXAM_PROGRAM_SLUGS = new Set(['dutch-it', 'engineering', 'childcare'])
@@ -100,14 +98,18 @@ export async function POST(req: Request) {
 
       const deal = deals.find((d) => EXAM_PROGRAM_SLUGS.has(d.program))
 
+      const candidateName = contact
+        ? `${contact.firstName ?? ''} ${contact.lastName ?? ''}`.trim() || 'Onbekend'
+        : 'Onbekend'
+
       // ── Step 1: patch scores (fast, always runs) ──────────────────────────
       if (deal) {
         await hubspotFetch(`/crm/v3/objects/deals/${deal.id}`, {
           method: 'PATCH',
           body: JSON.stringify({
             properties: {
-              dutch_intake_a1_score: a1Score,
-              dutch_intake_a2_score: a2Score,
+              dutch_intake_a1_score: `${a1Score}/26`,
+              dutch_intake_a2_score: `${a2Score}/24`,
               nederlands_beheersing: result.languageLevel,
             },
           }),
@@ -116,15 +118,7 @@ export async function POST(req: Request) {
 
       // ── Step 2: generate PDF + patch URL (can fail independently) ─────────
       try {
-        const candidateName = contact
-          ? `${contact.firstName ?? ''} ${contact.lastName ?? ''}`.trim() || 'Onbekend'
-          : 'Onbekend'
-
-        const { renderToBuffer } = await import('@react-pdf/renderer')
-        const { ExamResultPDF } = await import('@/lib/exam/pdf')
-        const pdfBuffer = await renderToBuffer(
-          React.createElement(ExamResultPDF, { candidateName, result, detail }) as unknown as Parameters<typeof renderToBuffer>[0]
-        ) as Buffer
+        const pdfBuffer = await generateExamPDF(candidateName, result, detail)
 
         const datePart = new Date(result.completedAt).toISOString().slice(0, 10)
         const namePart = candidateName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
