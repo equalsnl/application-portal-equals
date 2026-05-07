@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContact, getContactProperties } from '@/lib/hubspot/contacts'
 import { getFormFields, isFormSubmissionField, isFieldEditable } from '@/lib/hubspot/forms'
+import { isFieldVisible } from '@/lib/hubspot/field-visibility'
 import { getProgramConfig } from '@/lib/config/programs'
 import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
 import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
@@ -98,7 +99,10 @@ export default async function DashboardPage() {
         (f) => isFormSubmissionField(f) && fieldValues[f.name]?.trim()
       )
       isProfileIncomplete = formFields.some(
-        (f) => f.required && isFieldEditable(f, fieldValues[f.name] ?? '') && !fieldValues[f.name]?.trim()
+        (f) => f.required
+          && isFieldVisible(f.name, deal.program, fieldValues)
+          && isFieldEditable(f, fieldValues[f.name] ?? '')
+          && !fieldValues[f.name]?.trim()
       )
     }
   } catch {
