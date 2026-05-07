@@ -19,6 +19,7 @@ const inputStyle = {
 export function LoginForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [gdpr, setGdpr] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -64,12 +65,58 @@ export function LoginForm() {
           style={inputStyle}
         />
       </div>
+
+      {/* GDPR consent */}
+      <label style={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 12,
+        cursor: 'pointer',
+      }}>
+        <input
+          type="checkbox"
+          required
+          checked={gdpr}
+          onChange={(e) => setGdpr(e.target.checked)}
+          style={{
+            marginTop: 3,
+            width: 15,
+            height: 15,
+            accentColor: 'var(--eq-blue)',
+            flexShrink: 0,
+            cursor: 'pointer',
+          }}
+        />
+        <span style={{ fontSize: '0.82rem', color: 'var(--eq-blue)', lineHeight: 1.5, opacity: 0.8 }}>
+          i agree to the processing of my personal data in accordance with the{' '}
+          <a
+            href="https://equals.nl/privacyverklaring"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: 'var(--eq-blue)', textDecoration: 'underline' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            equals privacy policy
+          </a>
+          .
+        </span>
+      </label>
+
       {error && <p className="text-sm" style={{ color: '#C0392B' }}>{error}</p>}
       <button
         type="submit"
-        disabled={loading}
-        className="w-full py-3 text-white font-medium rounded disabled:opacity-50 transition-colors"
-        style={{ backgroundColor: 'var(--eq-blue)', fontFamily: 'var(--font-sans)' }}
+        disabled={loading || !gdpr}
+        style={{
+          width: '100%',
+          padding: '12px 0',
+          background: gdpr ? 'var(--eq-blue)' : 'var(--eq-line)',
+          color: '#fff',
+          fontSize: '1rem',
+          fontFamily: 'var(--font-sans)',
+          border: 'none',
+          cursor: gdpr ? 'pointer' : 'not-allowed',
+          transition: 'background 0.15s',
+        }}
       >
         {loading ? 'signing in...' : 'sign in →'}
       </button>
