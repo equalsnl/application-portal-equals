@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server'
-import { renderToBuffer } from '@react-pdf/renderer'
 import React from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { gradeExam, gradeWritingDetailed } from '@/lib/exam/grading'
-import { ExamResultPDF } from '@/lib/exam/pdf'
 import { getContact } from '@/lib/hubspot/contacts'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { hubspotFetch } from '@/lib/hubspot/client'
 import { uploadExamPDF } from '@/lib/hubspot/files'
 import type { ExamAnswers } from '@/lib/exam/types'
+// NOTE: @react-pdf/renderer and ExamResultPDF are loaded dynamically inside the
+// HubSpot sync block so that a module-load failure in serverless is non-fatal.
 
 // Programs that use the language intake exam
 const EXAM_PROGRAM_SLUGS = new Set(['dutch-it', 'engineering', 'childcare'])
@@ -105,7 +105,9 @@ export async function POST(req: Request) {
       // Find the deal for a language intake program
       const deal = deals.find((d) => EXAM_PROGRAM_SLUGS.has(d.program))
 
-      // Generate PDF
+      // Generate PDF — dynamic imports keep the module-load failure non-fatal
+      const { renderToBuffer } = await import('@react-pdf/renderer')
+      const { ExamResultPDF } = await import('@/lib/exam/pdf')
       const pdfBuffer = await renderToBuffer(
         React.createElement(ExamResultPDF, { candidateName, result, detail }) as unknown as Parameters<typeof renderToBuffer>[0]
       ) as Buffer

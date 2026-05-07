@@ -33,7 +33,7 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
   return (
     <div style={{ marginBottom: 32 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.55, marginBottom: 8 }}>
-        <span>onderdeel {current} van {total}</span>
+        <span>section {current} of {total}</span>
         <span>{pct}%</span>
       </div>
       <div style={{ height: 3, background: '#E7E3D8', width: '100%' }}>
@@ -367,7 +367,7 @@ function SectionView({
             transition: 'all 0.15s',
           }}
         >
-          {isLast ? 'inleveren →' : 'volgende →'}
+          {isLast ? 'submit →' : 'next →'}
         </button>
       </div>
     </div>
@@ -383,28 +383,28 @@ function ResultView({ result }: { result: ExamResult }) {
   return (
     <div>
       <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
-        resultaat
+        result
       </span>
       <h1
         className="first-letter-italic"
         style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 42, margin: '10px 0 8px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
       >
-        toets afgerond.
+        test complete.
       </h1>
       <p style={{ fontSize: 14, opacity: 0.65, marginBottom: 40 }}>
-        je resultaat is opgeslagen. het team bekijkt dit samen met je aanmelding.
+        your result has been saved. the team will review it alongside your application.
       </p>
 
       {/* Score card */}
       <div style={{ background: 'var(--eq-blue)', color: '#fff', padding: '32px 36px', marginBottom: 32, display: 'flex', alignItems: 'center', gap: 32 }}>
         <div>
           <div style={{ fontSize: 56, fontFamily: 'var(--font-serif)', fontWeight: 500, lineHeight: 1 }}>{result.totalScore}</div>
-          <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>van {result.maxScore} punten</div>
+          <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>out of {result.maxScore} points</div>
         </div>
         <div style={{ width: 1, alignSelf: 'stretch', background: 'rgba(255,255,255,0.2)' }} />
         <div>
           <div style={{ fontSize: 42, fontFamily: 'var(--font-serif)', fontWeight: 500, lineHeight: 1 }}>{pct}%</div>
-          <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>totaalscore</div>
+          <div style={{ fontSize: 14, opacity: 0.65, marginTop: 4 }}>total score</div>
         </div>
       </div>
 
@@ -423,7 +423,7 @@ function ResultView({ result }: { result: ExamResult }) {
 
       {result.flagged && (
         <div style={{ background: '#FFF3CD', border: '1px solid #FFC107', padding: '12px 18px', fontSize: 13, color: '#856404' }}>
-          ⚠️ je hebt tijdens de toets van tabblad gewisseld. dit is genoteerd.
+          ⚠️ you switched tabs during the test. this has been noted.
         </div>
       )}
     </div>
@@ -435,8 +435,12 @@ function ResultView({ result }: { result: ExamResult }) {
 export default function ExamPage() {
   const [phase, setPhase] = useState<Phase>({ name: 'intro' })
   const [answers, setAnswers] = useState<ExamAnswers>({})
+  const answersRef = useRef<ExamAnswers>({})
   const tabSwitches = useRef(0)
   const [warningVisible, setWarningVisible] = useState(false)
+
+  // Keep answersRef current so the tab-switch handler always sends the latest answers
+  useEffect(() => { answersRef.current = answers }, [answers])
 
   // ── Tab-switch detection ────────────────────────────────────────────────────
   useEffect(() => {
@@ -471,7 +475,7 @@ export default function ExamPage() {
       const res = await fetch('/api/exam/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers, tabSwitches: tabSwitches.current }),
+        body: JSON.stringify({ answers: answersRef.current, tabSwitches: tabSwitches.current }),
       })
 
       if (res.status === 409) {
@@ -481,14 +485,14 @@ export default function ExamPage() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setPhase({ name: 'error', message: data.error ?? 'er is iets misgegaan' })
+        setPhase({ name: 'error', message: data.error ?? 'something went wrong' })
         return
       }
 
       const { result } = await res.json()
       setPhase({ name: 'result', result })
     } catch {
-      setPhase({ name: 'error', message: 'er is iets misgegaan bij het opslaan' })
+      setPhase({ name: 'error', message: 'something went wrong while saving' })
     }
   }
 
@@ -514,7 +518,7 @@ export default function ExamPage() {
           background: '#C0392B', color: '#fff', padding: '14px 24px',
           fontSize: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
         }}>
-          <span>⚠️ je hebt de toetspagina verlaten. doe dit nog een keer en je toets wordt automatisch ingediend.</span>
+          <span>⚠️ you left the test page. do it again and your test will be submitted automatically.</span>
           <button
             onClick={() => setWarningVisible(false)}
             style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 18, padding: '0 8px' }}
@@ -526,27 +530,24 @@ export default function ExamPage() {
 
       {phase.name === 'intro' && (
         <div>
-          <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
-            intake toets
-          </span>
           <h1
             className="first-letter-italic"
-            style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 42, margin: '10px 0 12px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
+            style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 42, margin: '0 0 12px', letterSpacing: '-0.02em', lineHeight: 1.0 }}
           >
             dutch language test.
           </h1>
           <p style={{ fontSize: 15, lineHeight: 1.7, color: 'var(--eq-blue)', opacity: 0.8, marginBottom: 36, maxWidth: '52ch' }}>
-            deze toets bestaat uit 6 onderdelen: luisteren (A1 en A2), lezen (A1 en A2) en schrijven (A1 en A2). de toets duurt ongeveer 45 minuten.
+            this test has 6 sections: listening (A1 and A2), reading (A1 and A2) and writing (A1 and A2). it takes about 45 minutes.
           </p>
 
           <div style={{ background: '#F7F5EF', padding: '24px 28px', marginBottom: 36 }}>
-            <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 12 }}>voor je begint:</p>
+            <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 12 }}>before you start:</p>
             <ul style={{ fontSize: 14, lineHeight: 1.8, paddingLeft: 20, color: 'var(--eq-blue)', opacity: 0.85 }}>
-              <li>je kunt niet teruggaan naar een eerder onderdeel.</li>
-              <li>je kunt de toets slechts één keer maken.</li>
-              <li>zorg dat je de toets in één keer afmaakt.</li>
-              <li>blijf op deze pagina — wisselen van tabblad wordt geregistreerd. bij twee keer wisselen wordt je toets automatisch ingediend.</li>
-              <li>zet je geluid aan voor de luisteroefeningen.</li>
+              <li>you cannot go back to a previous section.</li>
+              <li>this test can only be taken once.</li>
+              <li>make sure you complete the test in one go.</li>
+              <li>stay on this page — switching tabs is registered. if you switch twice, your test is submitted automatically.</li>
+              <li>make sure your sound is on for the listening exercises.</li>
             </ul>
           </div>
 
@@ -557,7 +558,7 @@ export default function ExamPage() {
               border: 'none', fontSize: 15, fontFamily: 'var(--font-sans)', cursor: 'pointer',
             }}
           >
-            begin de toets →
+            start the test →
           </button>
         </div>
       )}
@@ -576,13 +577,13 @@ export default function ExamPage() {
 
       {phase.name === 'submitting' && (
         <div style={{ padding: '80px 0', textAlign: 'center' }}>
-          <p style={{ fontSize: 15, opacity: 0.7 }}>toets wordt opgeslagen...</p>
+          <p style={{ fontSize: 15, opacity: 0.7 }}>saving your test...</p>
         </div>
       )}
 
       {phase.name === 'locked' && (
         <div style={{ padding: '80px 0', textAlign: 'center' }}>
-          <p style={{ fontSize: 15, opacity: 0.7 }}>toets wordt ingediend...</p>
+          <p style={{ fontSize: 15, opacity: 0.7 }}>submitting your test...</p>
         </div>
       )}
 
@@ -591,10 +592,10 @@ export default function ExamPage() {
       {phase.name === 'already_done' && (
         <div>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 16 }}>
-            toets al gemaakt.
+            test already submitted.
           </h1>
           <p style={{ fontSize: 14, opacity: 0.7 }}>
-            je hebt de toets al ingevuld. je kunt de toets maar één keer maken.
+            you have already completed this test. it can only be taken once.
           </p>
         </div>
       )}
@@ -602,14 +603,14 @@ export default function ExamPage() {
       {phase.name === 'error' && (
         <div>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 36, letterSpacing: '-0.02em', marginBottom: 16 }}>
-            er is iets misgegaan.
+            something went wrong.
           </h1>
           <p style={{ fontSize: 14, opacity: 0.7, marginBottom: 24 }}>{phase.message}</p>
           <button
             onClick={() => setPhase({ name: 'intro' })}
             style={{ fontSize: 14, color: 'var(--eq-blue)', background: 'none', border: '1px solid var(--eq-blue)', padding: '10px 24px', cursor: 'pointer' }}
           >
-            probeer opnieuw
+            try again
           </button>
         </div>
       )}
