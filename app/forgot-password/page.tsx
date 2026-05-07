@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
     setLoading(false)
 
     if (resetError) {
-      setError(resetError.message)
+      setError(resetError.message || resetError.status?.toString() || JSON.stringify(resetError))
       return
     }
 
