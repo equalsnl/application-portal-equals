@@ -118,7 +118,7 @@ export async function POST(req: Request) {
 
       // ── Step 2: generate PDF + patch URL (can fail independently) ─────────
       try {
-        const pdfBuffer = await generateExamPDF(candidateName, result, detail)
+        const pdfBuffer = await generateExamPDF(candidateName, user.email ?? '', result, detail)
 
         const datePart = new Date(result.completedAt).toISOString().slice(0, 10)
         const namePart = candidateName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')

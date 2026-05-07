@@ -33,6 +33,7 @@ const SECTION_LABELS: Record<string, string> = {
 
 export async function generateExamPDF(
   candidateName: string,
+  candidateEmail: string,
   result: ExamResult,
   detail: WritingGradeDetail,
 ): Promise<Buffer> {
@@ -103,15 +104,16 @@ export async function generateExamPDF(
 
   // ── Header bar ────────────────────────────────────────────────────────────────
 
-  rect(MARGIN, y + 4, contentW, 52, BLUE)
+  rect(MARGIN, y + 4, contentW, 62, BLUE)
   txt('EQUALS — DUTCH LANGUAGE INTAKE EXAM', MARGIN + 14, y - 4, { size: 9, font: bold, color: WHITE })
   const dateStr = new Date(result.completedAt).toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' })
   txt(dateStr, pageW - MARGIN - 70, y - 4, { size: 9, color: WHITE })
   txt(candidateName, MARGIN + 14, y - 20, { size: 13, font: bold, color: WHITE })
+  txt(candidateEmail, MARGIN + 14, y - 34, { size: 8, color: rgb(0.8, 0.8, 1) })
   if (result.flagged) {
-    txt('! tab switch detected', MARGIN + 14, y - 34, { size: 8, color: rgb(1, 0.9, 0.3) })
+    txt('! tab switch detected', MARGIN + 14, y - 46, { size: 8, color: rgb(1, 0.9, 0.3) })
   }
-  gap(64)
+  gap(74)
 
   // ── Level + scores ────────────────────────────────────────────────────────────
 

@@ -113,7 +113,10 @@ export async function POST(req: Request) {
     : 'Onbekend'
 
   // ── Generate + upload PDF ────────────────────────────────────────────────────
-  const pdfBuffer = await generateExamPDF(candidateName, result, detail)
+  const { data: { user: authUser } } = await admin.auth.admin.getUserById(userId)
+  const candidateEmail = authUser?.email ?? ''
+
+  const pdfBuffer = await generateExamPDF(candidateName, candidateEmail, result, detail)
   const datePart  = new Date(result.completedAt).toISOString().slice(0, 10)
   const namePart  = candidateName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
   const fileName  = `intake-${namePart}-${datePart}.pdf`
