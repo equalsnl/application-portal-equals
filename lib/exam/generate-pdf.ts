@@ -109,7 +109,7 @@ export async function generateExamPDF(
   txt(dateStr, pageW - MARGIN - 70, y - 4, { size: 9, color: WHITE })
   txt(candidateName, MARGIN + 14, y - 20, { size: 13, font: bold, color: WHITE })
   if (result.flagged) {
-    txt('⚠ tab switch detected', MARGIN + 14, y - 34, { size: 8, color: rgb(1, 0.9, 0.3) })
+    txt('! tab switch detected', MARGIN + 14, y - 34, { size: 8, color: rgb(1, 0.9, 0.3) })
   }
   gap(64)
 
@@ -189,8 +189,8 @@ export async function generateExamPDF(
     gap(12)
     txt(mark, MARGIN, y, { size: 9, font: bold, color: markColor })
     txt(s.answer || '(no answer)', MARGIN + 36, y, { size: 9, maxWidth: contentW - 60 })
-    if (!s.hasAux)        { gap(12); txt(`  ✗ missing auxiliary verb (heb/heeft/hebben)`, MARGIN + 36, y, { size: 8, color: RED }) }
-    if (!s.hasParticiple) { gap(12); txt(`  ✗ missing past participle (${s.expectedParticiple})`,  MARGIN + 36, y, { size: 8, color: RED }) }
+    if (!s.hasAux)        { gap(12); txt(`  [x] missing auxiliary verb (heb/heeft/hebben)`, MARGIN + 36, y, { size: 8, color: RED }) }
+    if (!s.hasParticiple) { gap(12); txt(`  [x] missing past participle (${s.expectedParticiple})`,  MARGIN + 36, y, { size: 8, color: RED }) }
     gap(18)
   })
 
@@ -243,8 +243,8 @@ export async function generateExamPDF(
   detail.email.criteria.forEach(c => {
     ensureSpace(14)
     const ok = c.matched
-    txt(ok ? '✓' : '✗', MARGIN, y, { size: 9, font: bold, color: ok ? GREEN : RED })
-    txt(c.label, MARGIN + 16, y, { size: 9, color: ok ? DARK : MUTED })
+    txt(ok ? '[v]' : '[x]', MARGIN, y, { size: 9, font: bold, color: ok ? GREEN : RED })
+    txt(c.label, MARGIN + 36, y, { size: 9, color: ok ? DARK : MUTED })
     gap(14)
   })
 
