@@ -40,6 +40,13 @@ export const PROGRAMS: ProgramConfig[] = [
     screeningCallUrl: '/book/screening/dutch',
     showExam: true,
   },
+  {
+    slug: 'healthcare',
+    name: 'Dutch Healthcare',
+    language: 'en',
+    hubspotFormId: 'b0144011-0439-464f-b2b3-fffd176fe9df',
+    hubspotPipelineId: '3773237476',
+  },
 ]
 
 export function getProgramConfig(slug: ProgramSlug): ProgramConfig {

@@ -5,6 +5,7 @@ export type ProgramSlug =
   | 'dutch-it'
   | 'engineering'
   | 'childcare'
+  | 'healthcare'
 
 export interface ProgramConfig {
   slug: ProgramSlug
