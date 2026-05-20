@@ -107,3 +107,16 @@ export async function updateContactProperties(
     body: JSON.stringify({ properties }),
   })
 }
+
+/** Check if a contact has ever submitted a specific HubSpot form. Uses the v1
+ *  contacts profile endpoint which returns form-submissions per contact. */
+export async function hasContactSubmittedForm(contactId: string, formId: string): Promise<boolean> {
+  try {
+    const profile = await hubspotFetch<{ 'form-submissions'?: Array<{ 'form-id': string }> }>(
+      `/contacts/v1/contact/vid/${contactId}/profile`
+    )
+    return profile['form-submissions']?.some((s) => s['form-id'] === formId) ?? false
+  } catch {
+    return false
+  }
+}

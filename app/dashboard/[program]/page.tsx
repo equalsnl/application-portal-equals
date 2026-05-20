@@ -1,8 +1,8 @@
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { getContactProperties } from '@/lib/hubspot/contacts'
-import { getFormFields, isFormSubmissionField } from '@/lib/hubspot/forms'
+import { getContactProperties, hasContactSubmittedForm } from '@/lib/hubspot/contacts'
+import { getFormFields } from '@/lib/hubspot/forms'
 import { getProgramConfig } from '@/lib/config/programs'
 import { getStageDisplay } from '@/lib/hubspot/stage-map'
 import { MatchProgress } from '@/components/dashboard/MatchProgress'
@@ -75,15 +75,11 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
     ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
     : {}
 
-  // Form is considered submitted if the portal explicitly recorded the submission,
-  // OR (as fallback for contacts who applied via the website) if any substantive
-  // HubSpot property has a value.
-  const values = fieldValues as Record<string, string>
   const submittedPrograms: string[] = profile.form_submitted_programs ?? []
   const hasSubmittedForm = previewStage
-    ? !previewStage.denied  // preview: show fields for non-denied stages
+    ? !previewStage.denied
     : submittedPrograms.includes(params.program) ||
-      formFields.some((f) => isFormSubmissionField(f) && values[f.name]?.trim())
+      await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
 
   // Replace {programName} placeholder in stage text
   const rawStageDisplay = previewStage ?? deal!.stageDisplay

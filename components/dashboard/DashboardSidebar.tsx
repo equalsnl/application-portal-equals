@@ -60,6 +60,7 @@ const CONTACT_EMAIL: Record<string, string> = {
   'dutch-it':       'dutch@equals.nl',
   'engineering':    'dutch@equals.nl',
   'childcare':      'dutch@equals.nl',
+  'healthcare':     'dutch@equals.nl',
 }
 
 const NL_PROGRAMS = new Set(['equals-in-tech'])
