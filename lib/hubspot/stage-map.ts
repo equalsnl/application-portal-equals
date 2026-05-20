@@ -34,6 +34,7 @@ const STAGE_DISPLAY: Record<string, StageDisplay> = {
 
   // ── matched with employer (non-EiT — not applicable, shown as waiting list) ─
   '631881951':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT
+  '589141955':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT — On Hold
   '3079846104': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT Capgemini
   '3086333160': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT Java (Brunel)
   '635379176':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Childcare
