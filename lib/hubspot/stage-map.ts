@@ -38,7 +38,9 @@ const STAGE_DISPLAY: Record<string, StageDisplay> = {
   '3079846104': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT Capgemini
   '3086333160': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT Java (Brunel)
   '635379176':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Childcare
+  '635379387':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Childcare — On Hold
   '2657348811': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Engineering
+  '2657810629': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Engineering — On Hold
   '3070627007': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Engineering Alliander
 
   // ── intake interview (70%) ────────────────────────────────────────────────
