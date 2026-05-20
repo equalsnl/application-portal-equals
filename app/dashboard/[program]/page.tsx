@@ -1,15 +1,12 @@
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { getContactProperties, hasContactSubmittedForm } from '@/lib/hubspot/contacts'
-import { getFormFields } from '@/lib/hubspot/forms'
+import { hasContactSubmittedForm } from '@/lib/hubspot/contacts'
 import { getProgramConfig } from '@/lib/config/programs'
 import { getStageDisplay } from '@/lib/hubspot/stage-map'
 import { MatchProgress } from '@/components/dashboard/MatchProgress'
 import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
 import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
-import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
-import { HubSpotFormEmbed } from '@/components/dashboard/HubSpotFormEmbed'
 import { DenialView } from '@/components/dashboard/DenialView'
 import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
@@ -57,23 +54,11 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   const previewStageId = canPreview ? (searchParams.stage ?? null) : null
   const previewStage = previewStageId ? getStageDisplay(previewStageId) : null
 
-  const [deals, formFieldsResult] = await Promise.all([
-    getDealsForContact(profile.hubspot_contact_id),
-    getFormFields(programConfig.hubspotFormId)
-      .then((f) => ({ ok: true as const, fields: f }))
-      .catch((err: unknown) => ({ ok: false as const, error: String(err) })),
-  ])
-
+  const deals = await getDealsForContact(profile.hubspot_contact_id)
   const deal = deals.find((d) => d.program === params.program)
   if (!deal && !previewStage) redirect('/dashboard')
 
   const isDenied = previewStage ? !!previewStage.denied : !!deal!.stageDisplay.denied
-  const formFields = formFieldsResult.ok ? formFieldsResult.fields : []
-  const formFieldsError = formFieldsResult.ok ? null : formFieldsResult.error
-
-  const fieldValues = !isDenied && formFields.length > 0
-    ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
-    : {}
 
   const submittedPrograms: string[] = profile.form_submitted_programs ?? []
   const hasSubmittedForm = previewStage
@@ -93,7 +78,6 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   const activeStage = hasSubmittedForm ? stageDisplay : incompleteStage
 
   const showAssessment = !isDenied && !!deal?.brainsFirstUrl
-  const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 
   return (
     <main className="dash-main">
@@ -132,31 +116,21 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
 
           <MatchProgress stageDisplay={activeStage} lang={lang} />
 
-          <section>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
-              {lang === 'nl' ? 'jouw aanmelding' : 'your application'}
-            </h2>
-            {!hasSubmittedForm && !formFieldsError && portalId ? (
-              <HubSpotFormEmbed
-                portalId={portalId}
-                formId={programConfig.hubspotFormId}
-                email={user.email!}
-                programSlug={params.program}
-                lang={lang}
-              />
-            ) : formFieldsError ? (
-              <p style={{ fontSize: 13, color: '#C0392B', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
-                could not load form fields: {formFieldsError}
-              </p>
-            ) : (
-              <ApplicationFields
-                contactId={profile.hubspot_contact_id}
-                fields={formFields}
-                values={fieldValues}
-                programSlug={params.program}
-              />
-            )}
-          </section>
+          <a
+            href={`/dashboard/${params.program}/application`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              fontSize: 14,
+              color: 'var(--eq-blue)',
+              textDecoration: 'none',
+              borderBottom: '1px solid var(--eq-blue)',
+              alignSelf: 'flex-start',
+              paddingBottom: 1,
+            }}
+          >
+            {lang === 'nl' ? 'bekijk aanmelding →' : 'view your application →'}
+          </a>
         </div>
       )}
     </main>

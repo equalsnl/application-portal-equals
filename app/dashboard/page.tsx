@@ -225,7 +225,7 @@ export default async function DashboardPage() {
       {/* complete your profile / profile incomplete banner */}
       {showBanner && (
         <Link
-          href={`/dashboard/${deal.program}`}
+          href={`/dashboard/${deal.program}/application`}
           style={{
             display: 'flex',
             alignItems: 'flex-start',
@@ -353,7 +353,7 @@ export default async function DashboardPage() {
           </div>
 
           <Link
-            href={`/dashboard/${deal.program}`}
+            href={`/dashboard/${deal.program}/application`}
             style={{
               display: 'flex',
               alignItems: 'center',
