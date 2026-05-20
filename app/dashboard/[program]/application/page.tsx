@@ -1,7 +1,7 @@
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { getContactProperties } from '@/lib/hubspot/contacts'
+import { getContactProperties, hasContactSubmittedForm } from '@/lib/hubspot/contacts'
 import { getFormFields } from '@/lib/hubspot/forms'
 import { getProgramConfig } from '@/lib/config/programs'
 import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
@@ -55,9 +55,7 @@ export default async function ApplicationFieldsPage({ params }: Props) {
     ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
     : {}
 
-  const hasSubmittedForm = Object.values(fieldValues).some(
-    (v) => typeof v === 'string' && !!v.trim()
-  )
+  const hasSubmittedForm = await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
 
   const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 

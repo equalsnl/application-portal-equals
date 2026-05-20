@@ -5,6 +5,7 @@ import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContactProperties } from '@/lib/hubspot/contacts'
 import { getFormFields, isFieldEditable } from '@/lib/hubspot/forms'
 import { isFieldVisible } from '@/lib/hubspot/field-visibility'
+import { hasContactSubmittedForm } from '@/lib/hubspot/contacts'
 import { getProgramConfig } from '@/lib/config/programs'
 import { getStageDisplay } from '@/lib/hubspot/stage-map'
 import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
@@ -70,22 +71,22 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
     nextAction: rawStageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
   }
 
-  // Determine form submission status and profile completeness from HubSpot field values.
-  // Deals are created at signup (before form submission), so field values are the only
-  // reliable signal for whether the form has actually been filled in.
-  let hasSubmittedForm = !!previewStage // preview always counts as submitted
+  // Determine form submission status using HubSpot's form submission history.
+  // This is the only reliable signal — field values are shared across forms and
+  // cannot distinguish which specific form a contact has submitted.
+  let hasSubmittedForm = previewStage ? !previewStage.denied : false
   let isProfileIncomplete = false
   try {
-    const formFields = await getFormFields(programConfig.hubspotFormId)
-    if (formFields.length > 0) {
-      const fieldValues = await getContactProperties(
-        profile.hubspot_contact_id,
-        formFields.map((f) => f.name)
-      )
-      hasSubmittedForm = previewStage
-        ? !previewStage.denied
-        : Object.values(fieldValues).some((v) => typeof v === 'string' && !!v.trim())
-      if (hasSubmittedForm && !isDenied) {
+    if (!previewStage) {
+      hasSubmittedForm = await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
+    }
+    if (hasSubmittedForm && !isDenied) {
+      const formFields = await getFormFields(programConfig.hubspotFormId)
+      if (formFields.length > 0) {
+        const fieldValues = await getContactProperties(
+          profile.hubspot_contact_id,
+          formFields.map((f) => f.name)
+        )
         isProfileIncomplete = formFields.some(
           (f) => f.required
             && isFieldVisible(f.name, params.program, fieldValues)
@@ -96,7 +97,6 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
     }
   } catch {
     // Non-critical — fall back to showing real stage
-    hasSubmittedForm = !previewStage || !previewStage.denied
   }
 
   const incompleteStage = isNl ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN

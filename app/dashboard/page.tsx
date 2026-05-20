@@ -2,16 +2,19 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { getContact, getContactProperties } from '@/lib/hubspot/contacts'
+import { getContact, getContactProperties, hasContactSubmittedForm } from '@/lib/hubspot/contacts'
 import { getFormFields, isFieldEditable } from '@/lib/hubspot/forms'
 import { isFieldVisible } from '@/lib/hubspot/field-visibility'
 import { getProgramConfig } from '@/lib/config/programs'
 import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
 import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
 import { StatusPill } from '@/components/dashboard/StatusPill'
-import type { ProgramSlug } from '@/lib/types'
+import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
 const NL_PROGRAMS = new Set<string>(['equals-in-tech'])
+
+const INCOMPLETE_STAGE_EN: StageDisplay = { label: 'complete your profile', nextAction: 'your profile is not complete yet. we can only review your application once your profile is complete.', matchPercent: 0 }
+const INCOMPLETE_STAGE_NL: StageDisplay = { label: 'vul je profiel in',     nextAction: 'je profiel is nog niet compleet. we kunnen je aanmelding pas beoordelen zodra je profiel compleet is.',   matchPercent: 0 }
 
 export default async function DashboardPage() {
   const supabase = createClient()
@@ -158,22 +161,19 @@ export default async function DashboardPage() {
   const isNl = lang === 'nl'
   const programName = deal.program.replace(/-/g, ' ')
 
+  let hasSubmittedForm = false
   let isProfileIncomplete = false
   let programConfig = null
   try {
     programConfig = getProgramConfig(deal.program as ProgramSlug)
-    const formFields = await getFormFields(programConfig.hubspotFormId)
-    if (formFields.length > 0) {
-      // HubSpot contact properties are the source of truth for form submission status.
-      // Fetch all field values; if any field has a value the form has been submitted.
-      const fieldValues = await getContactProperties(
-        profile.hubspot_contact_id,
-        formFields.map((f) => f.name)
-      )
-      const hasSubmittedForm = Object.values(fieldValues).some(
-        (v) => typeof v === 'string' && !!v.trim()
-      )
-      if (hasSubmittedForm) {
+    hasSubmittedForm = await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
+    if (hasSubmittedForm && !deal.stageDisplay.denied) {
+      const formFields = await getFormFields(programConfig.hubspotFormId)
+      if (formFields.length > 0) {
+        const fieldValues = await getContactProperties(
+          profile.hubspot_contact_id,
+          formFields.map((f) => f.name)
+        )
         isProfileIncomplete = formFields.some(
           (f) => f.required
             && isFieldVisible(f.name, deal.program, fieldValues)
@@ -186,8 +186,8 @@ export default async function DashboardPage() {
     // Non-critical — don't break the page if this fails
   }
 
-  // Always show the real HubSpot stage — the deal's existence confirms the form was submitted
-  const activeStageDisplay = deal.stageDisplay
+  const incompleteStage = isNl ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN
+  const activeStageDisplay = hasSubmittedForm ? deal.stageDisplay : incompleteStage
 
   const stageLabel = isNl && deal.stageDisplay.denied
     ? 'geen match'
@@ -245,7 +245,7 @@ export default async function DashboardPage() {
       <NextStepBanner deal={{ ...deal, stageDisplay: activeStageDisplay }} lang={lang} />
 
       {/* two-col grid: timeline + details */}
-      <div className="dash-grid-2col">
+      {hasSubmittedForm ? <div className="dash-grid-2col">
         {/* application timeline */}
         <div>
           <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
@@ -358,7 +358,23 @@ export default async function DashboardPage() {
             {isNl ? 'bekijk aanmelding →' : 'view full application →'}
           </Link>
         </aside>
-      </div>
+      </div> : (
+        <Link
+          href={`/dashboard/${deal.program}/application`}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            marginTop: 8,
+            fontSize: 14,
+            color: 'var(--eq-blue)',
+            textDecoration: 'none',
+            borderBottom: '1px solid var(--eq-blue)',
+            paddingBottom: 1,
+          }}
+        >
+          {isNl ? 'vul je aanmelding in →' : 'complete your application →'}
+        </Link>
+      )}
     </main>
   )
 }
