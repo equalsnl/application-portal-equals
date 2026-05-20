@@ -71,6 +71,12 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
         {programConfig.name.toLowerCase()}
       </h1>
 
+      {canPreview && deal && (
+        <div style={{ background: '#E8F4FD', border: '1px solid #90CAF9', borderRadius: 4, padding: '8px 14px', marginBottom: 16, fontSize: 12, color: '#1565C0', fontFamily: 'monospace' }}>
+          debug (internal only) — deal stage id: <strong>{deal.stageId}</strong>
+        </div>
+      )}
+
       {previewStage && (
         <div style={{ background: '#FFF3CD', border: '1px solid #FFC107', borderRadius: 4, padding: '10px 16px', marginBottom: 24, fontSize: 13, color: '#856404', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span>⚠️</span>
