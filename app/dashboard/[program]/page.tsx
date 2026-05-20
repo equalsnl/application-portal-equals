@@ -11,11 +11,23 @@ import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
 import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
 import { StatusPill } from '@/components/dashboard/StatusPill'
 import { DenialView } from '@/components/dashboard/DenialView'
-import type { ProgramSlug } from '@/lib/types'
+import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
 interface Props {
   params: { program: string }
   searchParams: { stage?: string }
+}
+
+const INCOMPLETE_STAGE_EN: StageDisplay = {
+  label: 'complete your profile',
+  nextAction: 'your profile is not complete yet. we can only review your application once your profile is complete.',
+  matchPercent: 0,
+}
+
+const INCOMPLETE_STAGE_NL: StageDisplay = {
+  label: 'vul je profiel in',
+  nextAction: 'je profiel is nog niet compleet. we kunnen je aanmelding pas beoordelen zodra je profiel compleet is.',
+  matchPercent: 0,
 }
 
 export default async function ApplicationDetailPage({ params, searchParams }: Props) {
@@ -58,9 +70,10 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
     nextAction: rawStageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
   }
 
-  const stageLabel = isNl && isDenied ? 'geen match' : stageDisplay.label
-
-  // Profile completeness check (for yellow banner)
+  // Determine form submission status and profile completeness from HubSpot field values.
+  // Deals are created at signup (before form submission), so field values are the only
+  // reliable signal for whether the form has actually been filled in.
+  let hasSubmittedForm = !!previewStage // preview always counts as submitted
   let isProfileIncomplete = false
   try {
     const formFields = await getFormFields(programConfig.hubspotFormId)
@@ -69,10 +82,10 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
         profile.hubspot_contact_id,
         formFields.map((f) => f.name)
       )
-      const hasSubmittedForm = Object.values(fieldValues).some(
-        (v) => typeof v === 'string' && !!v.trim()
-      )
-      if (hasSubmittedForm) {
+      hasSubmittedForm = previewStage
+        ? !previewStage.denied
+        : Object.values(fieldValues).some((v) => typeof v === 'string' && !!v.trim())
+      if (hasSubmittedForm && !isDenied) {
         isProfileIncomplete = formFields.some(
           (f) => f.required
             && isFieldVisible(f.name, params.program, fieldValues)
@@ -82,9 +95,13 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
       }
     }
   } catch {
-    // Non-critical — don't break the page if this fails
+    // Non-critical — fall back to showing real stage
+    hasSubmittedForm = !previewStage || !previewStage.denied
   }
 
+  const incompleteStage = isNl ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN
+  const activeStage = hasSubmittedForm ? stageDisplay : incompleteStage
+  const stageLabel = isNl && isDenied ? 'geen match' : activeStage.label
   const showBanner = isProfileIncomplete && !isDenied
 
   return (
@@ -151,119 +168,137 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
             </Link>
           )}
 
-          <NextStepBanner deal={{ ...deal!, stageDisplay }} lang={lang} />
+          <NextStepBanner deal={{ ...deal!, stageDisplay: activeStage }} lang={lang} />
 
-          <div className="dash-grid-2col">
-            <div>
-              <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
-                {isNl ? 'jouw voortgang' : 'your progress'}
-              </span>
-              <ApplicationTimeline
-                stageId={deal!.stageId}
-                lang={lang}
-                stageHistory={deal!.stageHistory}
-              />
-            </div>
-
-            <aside>
-              <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
-                {isNl ? 'aanmelding details' : 'application details'}
-              </span>
-              <div style={{
-                background: '#fff',
-                border: '1px solid #E7E3D8',
-                padding: 28,
-                marginTop: 14,
-              }}>
-                <div style={{ display: 'grid', gap: 14, fontSize: 14 }}>
-                  <div>
-                    <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
-                      status
-                    </div>
-                    <StatusPill label={stageLabel} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
-                      {isNl ? 'programma' : 'programme'}
-                    </div>
-                    <span>{programConfig.name.toLowerCase()}</span>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
-                      {isNl ? 'fase' : 'stage'}
-                    </div>
-                    <span>{stageLabel}</span>
-                  </div>
-                </div>
-
-                {(stageDisplay.hasScreeningCall || stageDisplay.hasBooking || (deal!.brainsFirstUrl && !isDenied)) && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20, paddingTop: 20, borderTop: '1px solid #E7E3D8' }}>
-                    {stageDisplay.hasScreeningCall && programConfig.screeningCallUrl && (
-                      <Link
-                        href={programConfig.screeningCallUrl}
-                        style={{
-                          display: 'block', textAlign: 'center', padding: '11px 16px',
-                          border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
-                          color: '#fff', fontSize: 13, textDecoration: 'none',
-                          fontFamily: 'var(--font-sans)',
-                        }}
-                      >
-                        {isNl ? 'plan je belafspraak →' : 'schedule a screening call →'}
-                      </Link>
-                    )}
-                    {stageDisplay.hasBooking && programConfig.intakeBookingUrl && (
-                      <Link
-                        href={programConfig.intakeBookingUrl}
-                        style={{
-                          display: 'block', textAlign: 'center', padding: '11px 16px',
-                          border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
-                          color: '#fff', fontSize: 13, textDecoration: 'none',
-                          fontFamily: 'var(--font-sans)',
-                        }}
-                      >
-                        {isNl ? 'plan je intake →' : 'book your intake →'}
-                      </Link>
-                    )}
-                    {deal!.brainsFirstUrl && !isDenied && (
-                      <a
-                        href={deal!.brainsFirstUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          display: 'block', textAlign: 'center', padding: '11px 16px',
-                          border: '1px solid #FEE937', background: '#FEE937',
-                          color: 'var(--eq-blue)', fontSize: 13, textDecoration: 'none',
-                          fontFamily: 'var(--font-sans)', fontWeight: 600,
-                        }}
-                      >
-                        {isNl ? 'start je assessment →' : 'start your assessment →'}
-                      </a>
-                    )}
-                  </div>
-                )}
+          {hasSubmittedForm ? (
+            <div className="dash-grid-2col">
+              <div>
+                <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
+                  {isNl ? 'jouw voortgang' : 'your progress'}
+                </span>
+                <ApplicationTimeline
+                  stageId={deal!.stageId}
+                  lang={lang}
+                  stageHistory={deal!.stageHistory}
+                />
               </div>
 
-              <Link
-                href={`/dashboard/${params.program}/application`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '100%',
+              <aside>
+                <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
+                  {isNl ? 'aanmelding details' : 'application details'}
+                </span>
+                <div style={{
+                  background: '#fff',
+                  border: '1px solid #E7E3D8',
+                  padding: 28,
                   marginTop: 14,
-                  padding: '13px 22px',
-                  border: '1px solid var(--eq-blue)',
-                  background: 'transparent',
-                  color: 'var(--eq-blue)',
-                  fontSize: 14,
-                  textDecoration: 'none',
-                  fontFamily: 'var(--font-sans)',
-                }}
-              >
-                {isNl ? 'bekijk aanmelding →' : 'view full application →'}
-              </Link>
-            </aside>
-          </div>
+                }}>
+                  <div style={{ display: 'grid', gap: 14, fontSize: 14 }}>
+                    <div>
+                      <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                        status
+                      </div>
+                      <StatusPill label={stageLabel} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                        {isNl ? 'programma' : 'programme'}
+                      </div>
+                      <span>{programConfig.name.toLowerCase()}</span>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                        {isNl ? 'fase' : 'stage'}
+                      </div>
+                      <span>{stageLabel}</span>
+                    </div>
+                  </div>
+
+                  {(stageDisplay.hasScreeningCall || stageDisplay.hasBooking || (deal!.brainsFirstUrl && !isDenied)) && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20, paddingTop: 20, borderTop: '1px solid #E7E3D8' }}>
+                      {stageDisplay.hasScreeningCall && programConfig.screeningCallUrl && (
+                        <Link
+                          href={programConfig.screeningCallUrl}
+                          style={{
+                            display: 'block', textAlign: 'center', padding: '11px 16px',
+                            border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
+                            color: '#fff', fontSize: 13, textDecoration: 'none',
+                            fontFamily: 'var(--font-sans)',
+                          }}
+                        >
+                          {isNl ? 'plan je belafspraak →' : 'schedule a screening call →'}
+                        </Link>
+                      )}
+                      {stageDisplay.hasBooking && programConfig.intakeBookingUrl && (
+                        <Link
+                          href={programConfig.intakeBookingUrl}
+                          style={{
+                            display: 'block', textAlign: 'center', padding: '11px 16px',
+                            border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
+                            color: '#fff', fontSize: 13, textDecoration: 'none',
+                            fontFamily: 'var(--font-sans)',
+                          }}
+                        >
+                          {isNl ? 'plan je intake →' : 'book your intake →'}
+                        </Link>
+                      )}
+                      {deal!.brainsFirstUrl && !isDenied && (
+                        <a
+                          href={deal!.brainsFirstUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            display: 'block', textAlign: 'center', padding: '11px 16px',
+                            border: '1px solid #FEE937', background: '#FEE937',
+                            color: 'var(--eq-blue)', fontSize: 13, textDecoration: 'none',
+                            fontFamily: 'var(--font-sans)', fontWeight: 600,
+                          }}
+                        >
+                          {isNl ? 'start je assessment →' : 'start your assessment →'}
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <Link
+                  href={`/dashboard/${params.program}/application`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '100%',
+                    marginTop: 14,
+                    padding: '13px 22px',
+                    border: '1px solid var(--eq-blue)',
+                    background: 'transparent',
+                    color: 'var(--eq-blue)',
+                    fontSize: 14,
+                    textDecoration: 'none',
+                    fontFamily: 'var(--font-sans)',
+                  }}
+                >
+                  {isNl ? 'bekijk aanmelding →' : 'view full application →'}
+                </Link>
+              </aside>
+            </div>
+          ) : (
+            <Link
+              href={`/dashboard/${params.program}/application`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                marginTop: 8,
+                fontSize: 14,
+                color: 'var(--eq-blue)',
+                textDecoration: 'none',
+                borderBottom: '1px solid var(--eq-blue)',
+                paddingBottom: 1,
+              }}
+            >
+              {isNl ? 'vul je aanmelding in →' : 'complete your application →'}
+            </Link>
+          )}
         </>
       )}
     </main>
