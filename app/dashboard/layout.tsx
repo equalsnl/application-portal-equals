@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContact } from '@/lib/hubspot/contacts'
-import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar'
+import { DashboardLayoutClient } from './DashboardLayoutClient'
 
 export default async function DashboardLayout({
   children,
@@ -22,12 +22,14 @@ export default async function DashboardLayout({
   let firstName = 'there'
   let firstDealProgram: string | null = null
   let showExam = false
+  let dealsCount = 0
 
   if (profile) {
     const [contact, deals] = await Promise.all([
       getContact(profile.hubspot_contact_id).catch(() => null),
       getDealsForContact(profile.hubspot_contact_id),
     ])
+    dealsCount = deals.length
     if (contact?.firstName) firstName = contact.firstName
     if (deals.length === 1) {
       firstDealProgram = deals[0].program
@@ -51,9 +53,13 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="bg-white md:grid md:grid-cols-[260px_1fr]" style={{ minHeight: 'calc(100vh - 136px)' }}>
-      <DashboardSidebar firstName={firstName} programSlug={firstDealProgram} showExam={showExam} />
+    <DashboardLayoutClient
+      firstName={firstName}
+      programSlug={firstDealProgram}
+      showExam={showExam}
+      isMultiApp={dealsCount > 1}
+    >
       {children}
-    </div>
+    </DashboardLayoutClient>
   )
 }

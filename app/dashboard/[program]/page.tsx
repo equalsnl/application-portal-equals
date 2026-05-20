@@ -97,9 +97,11 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
 
   return (
     <main className="dash-main">
-      <a href="/dashboard" style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, display: 'block', marginBottom: 24, textDecoration: 'none' }}>
-        {lang === 'nl' ? '← terug naar overzicht' : '← back to overview'}
-      </a>
+      {deals.length > 1 && (
+        <a href="/dashboard" style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, display: 'block', marginBottom: 24, textDecoration: 'none' }}>
+          {lang === 'nl' ? '← terug naar alle aanmeldingen' : '← back to all applications'}
+        </a>
+      )}
 
       <h1 className="dash-h1" style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, letterSpacing: '-0.02em' }}>
         {programConfig.name.toLowerCase()}

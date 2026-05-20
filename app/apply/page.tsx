@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { SignUpClientWrapper } from '@/components/auth/SignUpClientWrapper'
+import { HubSpotFormEmbed } from '@/components/dashboard/HubSpotFormEmbed'
 import { getProgramConfig } from '@/lib/config/programs'
+import { getDealsForContact } from '@/lib/hubspot/deals'
 import type { ProgramSlug } from '@/lib/types'
 
 interface Props {
@@ -23,8 +25,45 @@ export default async function ApplyPage({ searchParams }: Props) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Already logged in — send to dashboard
-  if (user) redirect('/dashboard')
+  if (user) {
+    // Existing account — check whether they already applied to this programme
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('hubspot_contact_id')
+      .eq('id', user.id)
+      .single()
+
+    if (profile) {
+      const deals = await getDealsForContact(profile.hubspot_contact_id)
+
+      if (deals.some((d) => d.program === programSlug)) {
+        // Already applied — send them to their application
+        redirect(`/dashboard/${programSlug}`)
+      }
+
+      // New programme — show the application form directly
+      const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
+      return (
+        <main className="min-h-screen px-6 py-12 max-w-lg mx-auto">
+          <p className="mb-3" style={{ letterSpacing: '0.08em', fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--eq-blue)' }}>
+            apply
+          </p>
+          <h1 className="first-letter-italic mb-10" style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.5rem, 5vw, 4rem)', lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--eq-blue)' }}>
+            {programConfig.name.toLowerCase()}.
+          </h1>
+          <HubSpotFormEmbed
+            portalId={portalId}
+            formId={programConfig.hubspotFormId}
+            email={user.email!}
+            programSlug={programSlug}
+            lang={programConfig.language}
+          />
+        </main>
+      )
+    }
+
+    redirect('/dashboard')
+  }
 
   return (
     <main className="min-h-screen px-6 py-12 max-w-lg mx-auto">
