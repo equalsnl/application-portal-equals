@@ -1,30 +1,17 @@
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { hasContactSubmittedForm } from '@/lib/hubspot/contacts'
 import { getProgramConfig } from '@/lib/config/programs'
 import { getStageDisplay } from '@/lib/hubspot/stage-map'
 import { MatchProgress } from '@/components/dashboard/MatchProgress'
 import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
 import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
 import { DenialView } from '@/components/dashboard/DenialView'
-import type { ProgramSlug, StageDisplay } from '@/lib/types'
+import type { ProgramSlug } from '@/lib/types'
 
 interface Props {
   params: { program: string }
   searchParams: { stage?: string }
-}
-
-const INCOMPLETE_STAGE_EN: StageDisplay = {
-  label: 'complete your profile',
-  nextAction: 'your profile is not complete yet. we can only review your application once your profile is complete.',
-  matchPercent: 0,
-}
-
-const INCOMPLETE_STAGE_NL: StageDisplay = {
-  label: 'vul je profiel in',
-  nextAction: 'je profiel is nog niet compleet. we kunnen je aanmelding pas beoordelen zodra je profiel compleet is.',
-  matchPercent: 0,
 }
 
 export default async function ApplicationDetailPage({ params, searchParams }: Props) {
@@ -41,7 +28,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('hubspot_contact_id, form_submitted_programs')
+    .select('hubspot_contact_id')
     .eq('id', user.id)
     .single()
 
@@ -60,13 +47,9 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
 
   const isDenied = previewStage ? !!previewStage.denied : !!deal!.stageDisplay.denied
 
-  const submittedPrograms: string[] = profile.form_submitted_programs ?? []
-  const hasSubmittedForm = previewStage
-    ? !previewStage.denied
-    : submittedPrograms.includes(params.program) ||
-      await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
-
-  // Replace {programName} placeholder in stage text
+  // Replace {programName} placeholder in stage text.
+  // Deals are created by a HubSpot workflow on form submission, so if a deal
+  // exists the form has been submitted — always show the real stage.
   const rawStageDisplay = previewStage ?? deal!.stageDisplay
   const stageDisplay = {
     ...rawStageDisplay,
@@ -74,9 +57,6 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   }
 
   const lang = programConfig.language
-  const incompleteStage = lang === 'nl' ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN
-  const activeStage = hasSubmittedForm ? stageDisplay : incompleteStage
-
   const showAssessment = !isDenied && !!deal?.brainsFirstUrl
 
   return (
@@ -106,7 +86,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <NextActionPanel
-            stageDisplay={activeStage}
+            stageDisplay={stageDisplay}
             lang={lang}
             bookingUrl={stageDisplay.hasBooking ? programConfig.intakeBookingUrl : undefined}
             screeningCallUrl={stageDisplay.hasScreeningCall ? programConfig.screeningCallUrl : undefined}
@@ -114,7 +94,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
 
           {showAssessment && <AssessmentButton url={deal!.brainsFirstUrl!} lang={lang} />}
 
-          <MatchProgress stageDisplay={activeStage} lang={lang} />
+          <MatchProgress stageDisplay={stageDisplay} lang={lang} />
 
           <a
             href={`/dashboard/${params.program}/application`}
