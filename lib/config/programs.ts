@@ -46,6 +46,7 @@ export const PROGRAMS: ProgramConfig[] = [
     language: 'en',
     hubspotFormId: 'b0144011-0439-464f-b2b3-fffd176fe9df',
     hubspotPipelineId: '3773237476',
+    showExam: true,
   },
 ]
 

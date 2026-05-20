@@ -29,13 +29,24 @@ export default async function DashboardLayout({
       getDealsForContact(profile.hubspot_contact_id),
     ])
     if (contact?.firstName) firstName = contact.firstName
-    if (deals.length > 0) {
+    if (deals.length === 1) {
       firstDealProgram = deals[0].program
       try {
         const { getProgramConfig } = await import('@/lib/config/programs')
         const config = getProgramConfig(deals[0].program as import('@/lib/types').ProgramSlug)
         showExam = config.showExam ?? false
       } catch { /* unknown program */ }
+    } else if (deals.length > 1) {
+      // Multiple applications — don't bind sidebar to a single programme.
+      // programSlug stays null so "my application" links back to the overview.
+      // Show exam tab if any of the candidate's programmes requires it.
+      try {
+        const { getProgramConfig } = await import('@/lib/config/programs')
+        showExam = deals.some((d) => {
+          try { return getProgramConfig(d.program as import('@/lib/types').ProgramSlug).showExam ?? false }
+          catch { return false }
+        })
+      } catch { /* non-critical */ }
     }
   }
 
