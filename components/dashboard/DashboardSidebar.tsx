@@ -9,6 +9,7 @@ interface Props {
   firstName: string
   programSlug: string | null
   showExam?: boolean
+  isMultiApp?: boolean
 }
 
 const IconHome = () => (
@@ -65,7 +66,7 @@ const CONTACT_EMAIL: Record<string, string> = {
 
 const NL_PROGRAMS = new Set(['equals-in-tech'])
 
-export function DashboardSidebar({ firstName: _firstName, programSlug, showExam }: Props) {
+export function DashboardSidebar({ firstName: _firstName, programSlug, showExam, isMultiApp = false }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const contactEmail = programSlug ? (CONTACT_EMAIL[programSlug] ?? 'admissions@equals.nl') : 'admissions@equals.nl'
   const pathname = usePathname()
@@ -73,9 +74,13 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam 
 
   const applicationHref = programSlug ? `/dashboard/${programSlug}` : '/dashboard'
 
+  const overviewLabel = isMultiApp
+    ? (isNl ? 'alle aanmeldingen' : 'all applications')
+    : (isNl ? 'overzicht' : 'overview')
+
   const mainNavItems = [
-    { href: '/dashboard',         label: isNl ? 'overzicht'       : 'overview',       icon: <IconHome /> },
-    { href: applicationHref,      label: isNl ? 'mijn aanmelding' : 'my application', icon: <IconList /> },
+    { href: '/dashboard',    label: overviewLabel,                                    icon: <IconHome /> },
+    { href: applicationHref, label: isNl ? 'mijn aanmelding' : 'my application',     icon: <IconList /> },
   ]
 
   const profileNavItem = { href: '/dashboard/profile', label: isNl ? 'profiel' : 'profile', icon: <IconUser /> }
