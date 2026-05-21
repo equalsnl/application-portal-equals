@@ -76,7 +76,7 @@ export async function POST(req: Request) {
   // 4. Store contact ID in Supabase profiles (upsert — handles re-signups)
   const { error: profileError } = await supabase
     .from('profiles')
-    .upsert({ id: userId, hubspot_contact_id: contact.id }, { onConflict: 'id' })
+    .upsert({ id: userId, hubspot_contact_id: contact.id, email }, { onConflict: 'id' })
 
   if (profileError) {
     console.error('Profile upsert error:', profileError)
