@@ -68,7 +68,7 @@ const NL_PROGRAMS = new Set(['equals-in-tech'])
 
 export function DashboardSidebar({ firstName: _firstName, programSlug, showExam, isMultiApp = false }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const contactEmail = programSlug ? (CONTACT_EMAIL[programSlug] ?? 'admissions@equals.nl') : 'admissions@equals.nl'
+  const contactEmail = programSlug ? (CONTACT_EMAIL[programSlug] ?? 'dutch@equals.nl') : 'dutch@equals.nl'
   const pathname = usePathname()
   const isNl = programSlug ? NL_PROGRAMS.has(programSlug) : false
 
