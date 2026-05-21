@@ -127,7 +127,7 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam,
       <hr style={{ height: 1, background: '#E7E3D8', border: 0, margin: '28px 0' }} />
 
       <a
-        href="https://equals.nl"
+        href="https://equals.nl/equals-in-tech"
         style={{
           display: 'inline-flex',
           alignItems: 'center',
