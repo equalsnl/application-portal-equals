@@ -9,6 +9,7 @@ interface Props {
   firstName: string
   programSlug: string | null
   showExam?: boolean
+  isMultiApp?: boolean
 }
 
 const IconHome = () => (
@@ -60,21 +61,26 @@ const CONTACT_EMAIL: Record<string, string> = {
   'dutch-it':       'dutch@equals.nl',
   'engineering':    'dutch@equals.nl',
   'childcare':      'dutch@equals.nl',
+  'healthcare':     'dutch@equals.nl',
 }
 
 const NL_PROGRAMS = new Set(['equals-in-tech'])
 
-export function DashboardSidebar({ firstName: _firstName, programSlug, showExam }: Props) {
+export function DashboardSidebar({ firstName: _firstName, programSlug, showExam, isMultiApp = false }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const contactEmail = programSlug ? (CONTACT_EMAIL[programSlug] ?? 'admissions@equals.nl') : 'admissions@equals.nl'
   const pathname = usePathname()
   const isNl = programSlug ? NL_PROGRAMS.has(programSlug) : false
 
-  const applicationHref = programSlug ? `/dashboard/${programSlug}` : '/dashboard'
+  // For multi-app users on a programme page, "overview" links to that programme's
+  // dashboard (/dashboard/[slug]). For single-app and non-programme pages it links
+  // to the personal overview (/dashboard).
+  const overviewHref = isMultiApp && programSlug ? `/dashboard/${programSlug}` : '/dashboard'
+  const applicationHref = programSlug ? `/dashboard/${programSlug}/application` : '/dashboard'
 
   const mainNavItems = [
-    { href: '/dashboard',         label: isNl ? 'overzicht'       : 'overview',       icon: <IconHome /> },
-    { href: applicationHref,      label: isNl ? 'mijn aanmelding' : 'my application', icon: <IconList /> },
+    { href: overviewHref,    label: isNl ? 'overzicht'       : 'overview',        icon: <IconHome /> },
+    { href: applicationHref, label: isNl ? 'mijn aanmelding' : 'my application',  icon: <IconList /> },
   ]
 
   const profileNavItem = { href: '/dashboard/profile', label: isNl ? 'profiel' : 'profile', icon: <IconUser /> }
@@ -83,9 +89,7 @@ export function DashboardSidebar({ firstName: _firstName, programSlug, showExam 
     item: { href: string; label: string; icon: React.JSX.Element },
     onClick?: () => void,
   ) => {
-    const isActive = item.href === '/dashboard'
-      ? pathname === '/dashboard'
-      : pathname.startsWith(item.href)
+    const isActive = pathname === item.href
     return (
       <Link
         key={item.href}

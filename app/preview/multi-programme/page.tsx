@@ -17,6 +17,7 @@ const PARAM_TO_SLUG: Record<string, ProgramSlug> = {
   'dutch-it':    'dutch-it',
   'childcare':   'childcare',
   'engineering': 'engineering',
+  'healthcare':  'healthcare',
 }
 
 const PRESETS = [
@@ -44,6 +45,16 @@ const PRESETS = [
     label: 'Mixed — one denied',
     params: 'dutch-it=589141956&engineering=3165643998&childcare=635379175',
     description: 'One programme denied, two active',
+  },
+  {
+    label: 'Healthcare + Dutch IT',
+    params: 'healthcare=5272071401&dutch-it=2284291317',
+    description: 'Healthcare alongside a language programme',
+  },
+  {
+    label: 'Healthcare (waiting list) + Childcare',
+    params: 'healthcare=5272071402&childcare=589141948',
+    description: 'Healthcare waiting list with another programme at intake',
   },
 ]
 

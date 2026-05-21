@@ -34,10 +34,13 @@ const STAGE_DISPLAY: Record<string, StageDisplay> = {
 
   // ── matched with employer (non-EiT — not applicable, shown as waiting list) ─
   '631881951':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT
+  '589141955':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT — On Hold
   '3079846104': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT Capgemini
   '3086333160': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch IT Java (Brunel)
   '635379176':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Childcare
+  '635379387':  { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Childcare — On Hold
   '2657348811': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Engineering
+  '2657810629': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Engineering — On Hold
   '3070627007': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up.",  matchPercent: 30 },  // Dutch Engineering Alliander
 
   // ── intake interview (70%) ────────────────────────────────────────────────
@@ -79,6 +82,11 @@ const STAGE_DISPLAY: Record<string, StageDisplay> = {
   '2657810627': { label: 'starting class',        nextAction: "welcome to the {programName} programme! we'll send you everything you need to get started.",     matchPercent: 100 },  // Dutch Engineering
   '2657810628': { label: 'starting class',        nextAction: "welcome to the {programName} programme! we'll send you everything you need to get started.",     matchPercent: 100 },  // Dutch Engineering: Retention
 
+  // ── Dutch Healthcare ─────────────────────────────────────────────────────
+  '5272071401': { label: 'application received',  nextAction: "we've received your application. make sure your profile is complete so we can review it.",                            matchPercent: 10 },  // Healthcare: Lead
+  '5272071402': { label: 'on the waiting list',   nextAction: "you're on the waiting list. we'll let you know when a spot opens up that fits your profile.",                         matchPercent: 30 },  // Healthcare: FF Talentpool
+  '5272071403': { label: 'a spot has opened up',  nextAction: "you can now join the programme. we will be in touch with the next steps.",                                            matchPercent: 80 },  // Healthcare: Qualified
+
   // ── geen match (denied) ───────────────────────────────────────────────────
   '584092630':  { label: 'geen match', nextAction: 'helaas ben je geen match voor ons programma.', denied: true },
   '394765285':  { label: 'geen match', nextAction: 'helaas ben je geen match voor ons programma.', denied: true },
@@ -90,6 +98,7 @@ const STAGE_DISPLAY: Record<string, StageDisplay> = {
   '635379388':  { label: 'geen match', nextAction: 'unfortunately you are not a match for our programme.', denied: true },
   '2657810630': { label: 'geen match', nextAction: 'unfortunately you are not a match for our programme.', denied: true },
   '2893916367': { label: 'geen match', nextAction: 'unfortunately you are not a match for our programme.', denied: true },
+  '5272075499': { label: 'geen match', nextAction: 'unfortunately you are not a match for our programme.', denied: true },  // Healthcare: Lost
 
 }
 

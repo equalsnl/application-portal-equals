@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContact } from '@/lib/hubspot/contacts'
-import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar'
+import { DashboardLayoutClient } from './DashboardLayoutClient'
 
 export default async function DashboardLayout({
   children,
@@ -22,27 +22,44 @@ export default async function DashboardLayout({
   let firstName = 'there'
   let firstDealProgram: string | null = null
   let showExam = false
+  let dealsCount = 0
 
   if (profile) {
     const [contact, deals] = await Promise.all([
       getContact(profile.hubspot_contact_id).catch(() => null),
       getDealsForContact(profile.hubspot_contact_id),
     ])
+    dealsCount = deals.length
     if (contact?.firstName) firstName = contact.firstName
-    if (deals.length > 0) {
+    if (deals.length === 1) {
       firstDealProgram = deals[0].program
       try {
         const { getProgramConfig } = await import('@/lib/config/programs')
         const config = getProgramConfig(deals[0].program as import('@/lib/types').ProgramSlug)
         showExam = config.showExam ?? false
       } catch { /* unknown program */ }
+    } else if (deals.length > 1) {
+      // Multiple applications — don't bind sidebar to a single programme.
+      // programSlug stays null so "my application" links back to the overview.
+      // Show exam tab if any of the candidate's programmes requires it.
+      try {
+        const { getProgramConfig } = await import('@/lib/config/programs')
+        showExam = deals.some((d) => {
+          try { return getProgramConfig(d.program as import('@/lib/types').ProgramSlug).showExam ?? false }
+          catch { return false }
+        })
+      } catch { /* non-critical */ }
     }
   }
 
   return (
-    <div className="bg-white md:grid md:grid-cols-[260px_1fr]" style={{ minHeight: 'calc(100vh - 136px)' }}>
-      <DashboardSidebar firstName={firstName} programSlug={firstDealProgram} showExam={showExam} />
+    <DashboardLayoutClient
+      firstName={firstName}
+      programSlug={firstDealProgram}
+      showExam={showExam}
+      isMultiApp={dealsCount > 1}
+    >
       {children}
-    </div>
+    </DashboardLayoutClient>
   )
 }

@@ -1,15 +1,16 @@
+import Link from 'next/link'
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContactProperties } from '@/lib/hubspot/contacts'
-import { getFormFields, isFormSubmissionField } from '@/lib/hubspot/forms'
+import { getFormFields, isFieldEditable } from '@/lib/hubspot/forms'
+import { isFieldVisible } from '@/lib/hubspot/field-visibility'
+import { hasContactSubmittedForm } from '@/lib/hubspot/contacts'
 import { getProgramConfig } from '@/lib/config/programs'
 import { getStageDisplay } from '@/lib/hubspot/stage-map'
-import { MatchProgress } from '@/components/dashboard/MatchProgress'
-import { NextActionPanel } from '@/components/dashboard/NextActionPanel'
-import { AssessmentButton } from '@/components/dashboard/AssessmentButton'
-import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
-import { HubSpotFormEmbed } from '@/components/dashboard/HubSpotFormEmbed'
+import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
+import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
+import { StatusPill } from '@/components/dashboard/StatusPill'
 import { DenialView } from '@/components/dashboard/DenialView'
 import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
@@ -44,69 +45,81 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('hubspot_contact_id, form_submitted_programs')
+    .select('hubspot_contact_id')
     .eq('id', user.id)
     .single()
 
   if (!profile) redirect('/dashboard')
 
   // Stage preview — restricted to internal/test accounts
-  // Must be checked before the deal guard so preview works without a real deal
   const PREVIEW_EMAILS = new Set(['isaura@equals.nl', 'isaurraac@gmail.com', 'isauraalexandra@hotmail.com'])
   const canPreview = PREVIEW_EMAILS.has(user.email ?? '')
   const previewStageId = canPreview ? (searchParams.stage ?? null) : null
   const previewStage = previewStageId ? getStageDisplay(previewStageId) : null
 
-  const [deals, formFieldsResult] = await Promise.all([
-    getDealsForContact(profile.hubspot_contact_id),
-    getFormFields(programConfig.hubspotFormId)
-      .then((f) => ({ ok: true as const, fields: f }))
-      .catch((err: unknown) => ({ ok: false as const, error: String(err) })),
-  ])
-
+  const deals = await getDealsForContact(profile.hubspot_contact_id)
   const deal = deals.find((d) => d.program === params.program)
   if (!deal && !previewStage) redirect('/dashboard')
 
+  const lang = programConfig.language
+  const isNl = lang === 'nl'
   const isDenied = previewStage ? !!previewStage.denied : !!deal!.stageDisplay.denied
-  const formFields = formFieldsResult.ok ? formFieldsResult.fields : []
-  const formFieldsError = formFieldsResult.ok ? null : formFieldsResult.error
 
-  const fieldValues = !isDenied && formFields.length > 0
-    ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
-    : {}
-
-  // Form is considered submitted if the portal explicitly recorded the submission,
-  // OR (as fallback for contacts who applied via the website) if any substantive
-  // HubSpot property has a value.
-  const values = fieldValues as Record<string, string>
-  const submittedPrograms: string[] = profile.form_submitted_programs ?? []
-  const hasSubmittedForm = previewStage
-    ? !previewStage.denied  // preview: show fields for non-denied stages
-    : submittedPrograms.includes(params.program) ||
-      formFields.some((f) => isFormSubmissionField(f) && values[f.name]?.trim())
-
-  // Replace {programName} placeholder in stage text
   const rawStageDisplay = previewStage ?? deal!.stageDisplay
   const stageDisplay = {
     ...rawStageDisplay,
     nextAction: rawStageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
   }
 
-  const lang = programConfig.language
-  const incompleteStage = lang === 'nl' ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN
-  const activeStage = hasSubmittedForm ? stageDisplay : incompleteStage
+  // Determine form submission status using HubSpot's form submission history.
+  // This is the only reliable signal — field values are shared across forms and
+  // cannot distinguish which specific form a contact has submitted.
+  let hasSubmittedForm = previewStage ? !previewStage.denied : false
+  let isProfileIncomplete = false
+  try {
+    if (!previewStage) {
+      hasSubmittedForm = await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
+    }
+    if (hasSubmittedForm && !isDenied) {
+      const formFields = await getFormFields(programConfig.hubspotFormId)
+      if (formFields.length > 0) {
+        const fieldValues = await getContactProperties(
+          profile.hubspot_contact_id,
+          formFields.map((f) => f.name)
+        )
+        isProfileIncomplete = formFields.some(
+          (f) => f.required
+            && isFieldVisible(f.name, params.program, fieldValues)
+            && isFieldEditable(f, fieldValues[f.name] ?? '')
+            && !fieldValues[f.name]?.trim()
+        )
+      }
+    }
+  } catch {
+    // Non-critical — fall back to showing real stage
+  }
 
-  const showAssessment = !isDenied && !!deal?.brainsFirstUrl
-  const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
+  const incompleteStage = isNl ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN
+  const activeStage = hasSubmittedForm ? stageDisplay : incompleteStage
+  const stageLabel = isNl && isDenied ? 'geen match' : activeStage.label
+  const showBanner = isProfileIncomplete && !isDenied
 
   return (
     <main className="dash-main">
-      <a href="/dashboard" style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, display: 'block', marginBottom: 24, textDecoration: 'none' }}>
-        {lang === 'nl' ? '← terug naar overzicht' : '← back to overview'}
-      </a>
+      {deals.length > 1 && (
+        <a href="/dashboard" style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, display: 'block', marginBottom: 24, textDecoration: 'none' }}>
+          {isNl ? '← terug naar alle aanmeldingen' : '← back to all applications'}
+        </a>
+      )}
 
-      <h1 className="dash-h1" style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, letterSpacing: '-0.02em' }}>
-        {programConfig.name.toLowerCase()}
+      <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
+        {isNl ? 'jouw aanmelding' : 'your application'}
+      </span>
+      <h1
+        className="first-letter-italic dash-h1"
+        style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.0 }}
+      >
+        {programConfig.name.toLowerCase()}.
       </h1>
 
       {previewStage && (
@@ -122,44 +135,171 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
           programName={programConfig.name.toLowerCase()}
         />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <NextActionPanel
-            stageDisplay={activeStage}
-            lang={lang}
-            bookingUrl={stageDisplay.hasBooking ? programConfig.intakeBookingUrl : undefined}
-            screeningCallUrl={stageDisplay.hasScreeningCall ? programConfig.screeningCallUrl : undefined}
-          />
+        <>
+          {showBanner && (
+            <Link
+              href={`/dashboard/${params.program}/application`}
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                padding: '16px 20px',
+                marginBottom: 28,
+                background: '#FEE937',
+                color: 'var(--eq-blue)',
+                textDecoration: 'none',
+                fontSize: 14,
+                gap: 12,
+                flexWrap: 'wrap' as const,
+              }}
+            >
+              <span>
+                <strong style={{ fontWeight: 600 }}>
+                  {isNl ? 'je profiel is niet compleet.' : 'your profile is incomplete.'}
+                </strong>
+                {' '}
+                {isNl
+                  ? 'het invullen van de ontbrekende velden helpt ons de juiste match voor jou te vinden.'
+                  : 'filling in the missing fields helps us find the right match for you.'}
+              </span>
+              <span style={{ whiteSpace: 'nowrap', opacity: 0.75 }}>
+                {isNl ? 'vul je profiel in →' : 'complete your profile →'}
+              </span>
+            </Link>
+          )}
 
-          {showAssessment && <AssessmentButton url={deal!.brainsFirstUrl!} lang={lang} />}
+          <NextStepBanner deal={{ ...deal!, stageDisplay: activeStage }} lang={lang} />
 
-          <MatchProgress stageDisplay={activeStage} lang={lang} />
+          {hasSubmittedForm ? (
+            <div className="dash-grid-2col">
+              <div>
+                <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
+                  {isNl ? 'jouw voortgang' : 'your progress'}
+                </span>
+                <ApplicationTimeline
+                  stageId={deal!.stageId}
+                  lang={lang}
+                  stageHistory={deal!.stageHistory}
+                />
+              </div>
 
-          <section>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, fontSize: 22, letterSpacing: '-0.02em', marginBottom: 16 }}>
-              {lang === 'nl' ? 'jouw aanmelding' : 'your application'}
-            </h2>
-            {!hasSubmittedForm && !formFieldsError && portalId ? (
-              <HubSpotFormEmbed
-                portalId={portalId}
-                formId={programConfig.hubspotFormId}
-                email={user.email!}
-                programSlug={params.program}
-                lang={lang}
-              />
-            ) : formFieldsError ? (
-              <p style={{ fontSize: 13, color: '#C0392B', fontFamily: 'monospace', whiteSpace: 'pre-wrap' }}>
-                could not load form fields: {formFieldsError}
-              </p>
-            ) : (
-              <ApplicationFields
-                contactId={profile.hubspot_contact_id}
-                fields={formFields}
-                values={fieldValues}
-                programSlug={params.program}
-              />
-            )}
-          </section>
-        </div>
+              <aside>
+                <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
+                  {isNl ? 'aanmelding details' : 'application details'}
+                </span>
+                <div style={{
+                  background: '#fff',
+                  border: '1px solid #E7E3D8',
+                  padding: 28,
+                  marginTop: 14,
+                }}>
+                  <div style={{ display: 'grid', gap: 14, fontSize: 14 }}>
+                    <div>
+                      <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                        status
+                      </div>
+                      <StatusPill label={stageLabel} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                        {isNl ? 'programma' : 'programme'}
+                      </div>
+                      <span>{programConfig.name.toLowerCase()}</span>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.65, marginBottom: 4 }}>
+                        {isNl ? 'fase' : 'stage'}
+                      </div>
+                      <span>{stageLabel}</span>
+                    </div>
+                  </div>
+
+                  {(stageDisplay.hasScreeningCall || stageDisplay.hasBooking || (deal!.brainsFirstUrl && !isDenied)) && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20, paddingTop: 20, borderTop: '1px solid #E7E3D8' }}>
+                      {stageDisplay.hasScreeningCall && programConfig.screeningCallUrl && (
+                        <Link
+                          href={programConfig.screeningCallUrl}
+                          style={{
+                            display: 'block', textAlign: 'center', padding: '11px 16px',
+                            border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
+                            color: '#fff', fontSize: 13, textDecoration: 'none',
+                            fontFamily: 'var(--font-sans)',
+                          }}
+                        >
+                          {isNl ? 'plan je belafspraak →' : 'schedule a screening call →'}
+                        </Link>
+                      )}
+                      {stageDisplay.hasBooking && programConfig.intakeBookingUrl && (
+                        <Link
+                          href={programConfig.intakeBookingUrl}
+                          style={{
+                            display: 'block', textAlign: 'center', padding: '11px 16px',
+                            border: '1px solid var(--eq-blue)', background: 'var(--eq-blue)',
+                            color: '#fff', fontSize: 13, textDecoration: 'none',
+                            fontFamily: 'var(--font-sans)',
+                          }}
+                        >
+                          {isNl ? 'plan je intake →' : 'book your intake →'}
+                        </Link>
+                      )}
+                      {deal!.brainsFirstUrl && !isDenied && (
+                        <a
+                          href={deal!.brainsFirstUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            display: 'block', textAlign: 'center', padding: '11px 16px',
+                            border: '1px solid #FEE937', background: '#FEE937',
+                            color: 'var(--eq-blue)', fontSize: 13, textDecoration: 'none',
+                            fontFamily: 'var(--font-sans)', fontWeight: 600,
+                          }}
+                        >
+                          {isNl ? 'start je assessment →' : 'start your assessment →'}
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <Link
+                  href={`/dashboard/${params.program}/application`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '100%',
+                    marginTop: 14,
+                    padding: '13px 22px',
+                    border: '1px solid var(--eq-blue)',
+                    background: 'transparent',
+                    color: 'var(--eq-blue)',
+                    fontSize: 14,
+                    textDecoration: 'none',
+                    fontFamily: 'var(--font-sans)',
+                  }}
+                >
+                  {isNl ? 'bekijk aanmelding →' : 'view full application →'}
+                </Link>
+              </aside>
+            </div>
+          ) : (
+            <Link
+              href={`/dashboard/${params.program}/application`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                marginTop: 8,
+                fontSize: 14,
+                color: 'var(--eq-blue)',
+                textDecoration: 'none',
+                borderBottom: '1px solid var(--eq-blue)',
+                paddingBottom: 1,
+              }}
+            >
+              {isNl ? 'vul je aanmelding in →' : 'complete your application →'}
+            </Link>
+          )}
+        </>
       )}
     </main>
   )

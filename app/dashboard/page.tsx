@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
-import { getContact, getContactProperties } from '@/lib/hubspot/contacts'
-import { getFormFields, isFormSubmissionField, isFieldEditable } from '@/lib/hubspot/forms'
+import { getContact, getContactProperties, hasContactSubmittedForm } from '@/lib/hubspot/contacts'
+import { getFormFields, isFieldEditable } from '@/lib/hubspot/forms'
 import { isFieldVisible } from '@/lib/hubspot/field-visibility'
 import { getProgramConfig } from '@/lib/config/programs'
 import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
@@ -13,17 +13,8 @@ import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
 const NL_PROGRAMS = new Set<string>(['equals-in-tech'])
 
-const INCOMPLETE_STAGE_EN: StageDisplay = {
-  label: 'complete your profile',
-  nextAction: 'your profile is not complete yet. we can only review your application once your profile is complete.',
-  matchPercent: 0,
-}
-
-const INCOMPLETE_STAGE_NL: StageDisplay = {
-  label: 'vul je profiel in',
-  nextAction: 'je profiel is nog niet compleet. we kunnen je aanmelding pas beoordelen zodra je profiel compleet is.',
-  matchPercent: 0,
-}
+const INCOMPLETE_STAGE_EN: StageDisplay = { label: 'complete your profile', nextAction: 'your profile is not complete yet. we can only review your application once your profile is complete.', matchPercent: 0 }
+const INCOMPLETE_STAGE_NL: StageDisplay = { label: 'vul je profiel in',     nextAction: 'je profiel is nog niet compleet. we kunnen je aanmelding pas beoordelen zodra je profiel compleet is.',   matchPercent: 0 }
 
 export default async function DashboardPage() {
   const supabase = createClient()
@@ -78,46 +69,131 @@ export default async function DashboardPage() {
     )
   }
 
+  // Multiple applications — card list
+  if (deals.length > 1) {
+    return (
+      <main className="dash-main">
+        <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
+          welcome back
+        </span>
+        <h1
+          className="first-letter-italic dash-h1"
+          style={{ fontFamily: 'var(--font-serif)', fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.0 }}
+        >
+          hi {firstName}.
+        </h1>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {deals.map((deal) => {
+            const isNl = NL_PROGRAMS.has(deal.program)
+            const isDenied = !!deal.stageDisplay.denied
+            const stageLabel = isNl && isDenied ? 'geen match' : deal.stageDisplay.label
+            let programDisplayName = deal.program.replace(/-/g, ' ')
+            try {
+              programDisplayName = getProgramConfig(deal.program as ProgramSlug).name.toLowerCase()
+            } catch { /* unknown programme — fall back to slug */ }
+            const nextAction = deal.stageDisplay.nextAction.replace('{programName}', programDisplayName)
+            return (
+              <div
+                key={deal.id}
+                style={{
+                  border: '1px solid #E7E3D8',
+                  padding: '24px 28px',
+                  display: 'grid',
+                  gridTemplateColumns: '1fr auto',
+                  alignItems: 'center',
+                  gap: 24,
+                  opacity: isDenied ? 0.55 : 1,
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase' as const, opacity: 0.55, marginBottom: 6 }}>
+                    programme
+                  </div>
+                  <div
+                    className="first-letter-italic"
+                    style={{ fontFamily: 'var(--font-serif)', fontSize: 20, letterSpacing: '-0.02em', marginBottom: 10 }}
+                  >
+                    {programDisplayName}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' as const }}>
+                    <StatusPill label={stageLabel} />
+                    {deal.stageDisplay.matchPercent !== undefined && !isDenied && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <div style={{ width: 80, height: 3, background: '#E7E3D8', borderRadius: 2, overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${deal.stageDisplay.matchPercent}%`, background: 'var(--eq-blue)', borderRadius: 2 }} />
+                        </div>
+                        <span style={{ fontSize: 11, opacity: 0.5 }}>{deal.stageDisplay.matchPercent}%</span>
+                      </div>
+                    )}
+                  </div>
+                  {!isDenied && (
+                    <p style={{ fontSize: 13, color: 'var(--eq-blue)', opacity: 0.65, marginTop: 10, marginBottom: 0, maxWidth: '60ch' }}>
+                      {nextAction}
+                    </p>
+                  )}
+                </div>
+                <Link
+                  href={`/dashboard/${deal.program}`}
+                  style={{
+                    padding: '11px 22px',
+                    border: '1px solid var(--eq-blue)',
+                    background: 'transparent',
+                    color: 'var(--eq-blue)',
+                    fontSize: 13,
+                    textDecoration: 'none',
+                    whiteSpace: 'nowrap' as const,
+                    fontFamily: 'var(--font-sans)',
+                  }}
+                >
+                  view application →
+                </Link>
+              </div>
+            )
+          })}
+        </div>
+      </main>
+    )
+  }
+
+  // Single application — detailed overview
   const deal = deals[0]
   const lang: 'nl' | 'en' = NL_PROGRAMS.has(deal.program) ? 'nl' : 'en'
   const isNl = lang === 'nl'
   const programName = deal.program.replace(/-/g, ' ')
 
-  // Fetch form fields + contact values to determine profile completeness and submission status
   let hasSubmittedForm = false
   let isProfileIncomplete = false
   let programConfig = null
   try {
     programConfig = getProgramConfig(deal.program as ProgramSlug)
-    const formFields = await getFormFields(programConfig.hubspotFormId)
-    if (formFields.length > 0) {
-      const fieldValues = await getContactProperties(
-        profile.hubspot_contact_id,
-        formFields.map((f) => f.name)
-      )
-      hasSubmittedForm = formFields.some(
-        (f) => isFormSubmissionField(f) && fieldValues[f.name]?.trim()
-      )
-      isProfileIncomplete = formFields.some(
-        (f) => f.required
-          && isFieldVisible(f.name, deal.program, fieldValues)
-          && isFieldEditable(f, fieldValues[f.name] ?? '')
-          && !fieldValues[f.name]?.trim()
-      )
+    hasSubmittedForm = await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
+    if (hasSubmittedForm && !deal.stageDisplay.denied) {
+      const formFields = await getFormFields(programConfig.hubspotFormId)
+      if (formFields.length > 0) {
+        const fieldValues = await getContactProperties(
+          profile.hubspot_contact_id,
+          formFields.map((f) => f.name)
+        )
+        isProfileIncomplete = formFields.some(
+          (f) => f.required
+            && isFieldVisible(f.name, deal.program, fieldValues)
+            && isFieldEditable(f, fieldValues[f.name] ?? '')
+            && !fieldValues[f.name]?.trim()
+        )
+      }
     }
   } catch {
     // Non-critical — don't break the page if this fails
   }
 
-  const activeStageDisplay = hasSubmittedForm
-    ? deal.stageDisplay
-    : (isNl ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN)
+  const incompleteStage = isNl ? INCOMPLETE_STAGE_NL : INCOMPLETE_STAGE_EN
+  const activeStageDisplay = hasSubmittedForm ? deal.stageDisplay : incompleteStage
 
   const stageLabel = isNl && deal.stageDisplay.denied
     ? 'geen match'
     : activeStageDisplay.label
 
-  const showBanner = (!hasSubmittedForm || isProfileIncomplete) && !deal.stageDisplay.denied
+  const showBanner = isProfileIncomplete && !deal.stageDisplay.denied
 
   return (
     <main className="dash-main">
@@ -135,7 +211,7 @@ export default async function DashboardPage() {
       {/* complete your profile / profile incomplete banner */}
       {showBanner && (
         <Link
-          href={`/dashboard/${deal.program}`}
+          href={`/dashboard/${deal.program}/application`}
           style={{
             display: 'flex',
             alignItems: 'flex-start',
@@ -169,7 +245,7 @@ export default async function DashboardPage() {
       <NextStepBanner deal={{ ...deal, stageDisplay: activeStageDisplay }} lang={lang} />
 
       {/* two-col grid: timeline + details */}
-      <div className="dash-grid-2col">
+      {hasSubmittedForm ? <div className="dash-grid-2col">
         {/* application timeline */}
         <div>
           <span style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--eq-blue)', opacity: 0.75 }}>
@@ -263,7 +339,7 @@ export default async function DashboardPage() {
           </div>
 
           <Link
-            href={`/dashboard/${deal.program}`}
+            href={`/dashboard/${deal.program}/application`}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -282,7 +358,23 @@ export default async function DashboardPage() {
             {isNl ? 'bekijk aanmelding →' : 'view full application →'}
           </Link>
         </aside>
-      </div>
+      </div> : (
+        <Link
+          href={`/dashboard/${deal.program}/application`}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            marginTop: 8,
+            fontSize: 14,
+            color: 'var(--eq-blue)',
+            textDecoration: 'none',
+            borderBottom: '1px solid var(--eq-blue)',
+            paddingBottom: 1,
+          }}
+        >
+          {isNl ? 'vul je aanmelding in →' : 'complete your application →'}
+        </Link>
+      )}
     </main>
   )
 }

@@ -13,6 +13,12 @@ export default function LoginPage() {
       <p className="mt-6" style={{ fontSize: '0.85rem', color: 'var(--eq-blue)', opacity: 0.6 }}>
         <a href="/forgot-password" style={{ textDecoration: 'underline' }}>forgot your password?</a>
       </p>
+      <p className="mt-10" style={{ fontSize: '0.85rem', color: 'var(--eq-blue)', opacity: 0.55 }}>
+        no account yet? apply via{' '}
+        <a href="https://equals.nl/equals-in-tech" style={{ textDecoration: 'underline', opacity: 1 }}>equals in tech</a>
+        {' '}or{' '}
+        <a href="https://equals.nl/language-courses" style={{ textDecoration: 'underline', opacity: 1 }}>language courses</a>.
+      </p>
     </main>
   )
 }
