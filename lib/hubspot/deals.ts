@@ -11,6 +11,7 @@ const LEADS_STAGE: Record<string, string> = {
   '52150743':   '2284291317', // Dutch IT: Leads
   '412599797':  '2220476656', // Childcare: Leads
   '1952197821': '2657348806', // Engineering: Leads
+  '3773237476': '5272071401', // Healthcare: Lead
 }
 
 export async function createDeal(
