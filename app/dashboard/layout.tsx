@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContact } from '@/lib/hubspot/contacts'
+import { resolveHubspotContactId } from '@/lib/supabase/resolve-profile'
 import { DashboardLayoutClient } from './DashboardLayoutClient'
 
 export default async function DashboardLayout({
@@ -13,21 +14,17 @@ export default async function DashboardLayout({
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('hubspot_contact_id')
-    .eq('id', user.id)
-    .single()
+  const contactId = await resolveHubspotContactId(supabase, user.id, user.email ?? '')
 
   let firstName = 'there'
   let firstDealProgram: string | null = null
   let showExam = false
   let dealsCount = 0
 
-  if (profile) {
+  if (contactId) {
     const [contact, deals] = await Promise.all([
-      getContact(profile.hubspot_contact_id).catch(() => null),
-      getDealsForContact(profile.hubspot_contact_id),
+      getContact(contactId).catch(() => null),
+      getDealsForContact(contactId),
     ])
     dealsCount = deals.length
     if (contact?.firstName) firstName = contact.firstName

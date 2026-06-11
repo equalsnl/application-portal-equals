@@ -4,6 +4,7 @@ import { getDealsForContact } from '@/lib/hubspot/deals'
 import { getContactProperties, hasContactSubmittedForm } from '@/lib/hubspot/contacts'
 import { getFormFields } from '@/lib/hubspot/forms'
 import { getProgramConfig } from '@/lib/config/programs'
+import { resolveHubspotContactId } from '@/lib/supabase/resolve-profile'
 import { ApplicationFields } from '@/components/dashboard/ApplicationFields'
 import { HubSpotFormEmbed } from '@/components/dashboard/HubSpotFormEmbed'
 import type { ProgramSlug } from '@/lib/types'
@@ -24,15 +25,10 @@ export default async function ApplicationFieldsPage({ params }: Props) {
     notFound()
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('hubspot_contact_id')
-    .eq('id', user.id)
-    .single()
+  const contactId = await resolveHubspotContactId(supabase, user.id, user.email ?? '')
+  if (!contactId) redirect('/dashboard')
 
-  if (!profile) redirect('/dashboard')
-
-  const deals = await getDealsForContact(profile.hubspot_contact_id)
+  const deals = await getDealsForContact(contactId)
   const deal = deals.find((d) => d.program === params.program)
   if (!deal) redirect('/dashboard')
 
@@ -52,10 +48,10 @@ export default async function ApplicationFieldsPage({ params }: Props) {
   // whether the form has been submitted. HubSpot contact properties are the source of
   // truth: if any field for this form has a value, the form was submitted.
   const fieldValues = formFields.length > 0
-    ? await getContactProperties(profile.hubspot_contact_id, formFields.map((f) => f.name)).catch(() => ({}))
+    ? await getContactProperties(contactId, formFields.map((f) => f.name)).catch(() => ({}))
     : {}
 
-  const hasSubmittedForm = await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
+  const hasSubmittedForm = await hasContactSubmittedForm(contactId, programConfig.hubspotFormId)
 
   const portalId = process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ?? ''
 
@@ -88,7 +84,7 @@ export default async function ApplicationFieldsPage({ params }: Props) {
         </p>
       ) : (
         <ApplicationFields
-          contactId={profile.hubspot_contact_id}
+          contactId={contactId}
           fields={formFields}
           values={fieldValues}
           programSlug={params.program}

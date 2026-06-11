@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getContact } from '@/lib/hubspot/contacts'
 import { getDealsForContact } from '@/lib/hubspot/deals'
+import { resolveHubspotContactId } from '@/lib/supabase/resolve-profile'
 import { ProfileForm } from '@/components/dashboard/ProfileForm'
 
 const NL_PROGRAMS = new Set<string>(['equals-in-tech'])
@@ -11,17 +12,12 @@ export default async function ProfilePage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('hubspot_contact_id')
-    .eq('id', user.id)
-    .single()
-
-  if (!profile) redirect('/dashboard')
+  const contactId = await resolveHubspotContactId(supabase, user.id, user.email ?? '')
+  if (!contactId) redirect('/dashboard')
 
   const [contact, deals] = await Promise.all([
-    getContact(profile.hubspot_contact_id).catch(() => null),
-    getDealsForContact(profile.hubspot_contact_id).catch(() => []),
+    getContact(contactId).catch(() => null),
+    getDealsForContact(contactId).catch(() => []),
   ])
 
   const firstProgram = deals[0]?.program ?? ''
@@ -42,7 +38,7 @@ export default async function ProfilePage() {
       </h1>
 
       <ProfileForm
-        contactId={profile.hubspot_contact_id}
+        contactId={contactId}
         initialFirstName={contact?.firstName ?? ''}
         initialLastName={contact?.lastName ?? ''}
         initialPostalCode={contact?.postalCode ?? ''}

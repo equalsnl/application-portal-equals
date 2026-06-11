@@ -6,6 +6,7 @@ import { getContact, getContactProperties, hasContactSubmittedForm } from '@/lib
 import { getFormFields, isFieldEditable } from '@/lib/hubspot/forms'
 import { isFieldVisible } from '@/lib/hubspot/field-visibility'
 import { getProgramConfig } from '@/lib/config/programs'
+import { resolveHubspotContactId } from '@/lib/supabase/resolve-profile'
 import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
 import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
 import { StatusPill } from '@/components/dashboard/StatusPill'
@@ -21,13 +22,9 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('hubspot_contact_id')
-    .eq('id', user.id)
-    .single()
+  const contactId = await resolveHubspotContactId(supabase, user.id, user.email ?? '')
 
-  if (!profile) {
+  if (!contactId) {
     return (
       <main className="dash-main">
         <p style={{ color: 'var(--eq-blue)', opacity: 0.7 }}>
@@ -41,8 +38,8 @@ export default async function DashboardPage() {
   }
 
   const [deals, contact] = await Promise.all([
-    getDealsForContact(profile.hubspot_contact_id),
-    getContact(profile.hubspot_contact_id).catch(() => null),
+    getDealsForContact(contactId),
+    getContact(contactId).catch(() => null),
   ])
 
   const firstName = contact?.firstName ?? 'there'
@@ -166,12 +163,12 @@ export default async function DashboardPage() {
   let programConfig = null
   try {
     programConfig = getProgramConfig(deal.program as ProgramSlug)
-    hasSubmittedForm = await hasContactSubmittedForm(profile.hubspot_contact_id, programConfig.hubspotFormId)
+    hasSubmittedForm = await hasContactSubmittedForm(contactId, programConfig.hubspotFormId)
     if (hasSubmittedForm && !deal.stageDisplay.denied) {
       const formFields = await getFormFields(programConfig.hubspotFormId)
       if (formFields.length > 0) {
         const fieldValues = await getContactProperties(
-          profile.hubspot_contact_id,
+          contactId,
           formFields.map((f) => f.name)
         )
         isProfileIncomplete = formFields.some(
