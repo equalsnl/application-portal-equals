@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
 import { findContactByEmail, createContact, updateContact } from '@/lib/hubspot/contacts'
 import { createDeal, getDealsForContact } from '@/lib/hubspot/deals'
+import { hubspotFetch } from '@/lib/hubspot/client'
 import { getProgramConfig } from '@/lib/config/programs'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import type { ProgramSlug } from '@/lib/types'
 
 export async function POST(req: Request) {
@@ -81,6 +83,27 @@ export async function POST(req: Request) {
   if (profileError) {
     console.error('Profile upsert error:', profileError)
     // Non-fatal — session is active, user can still reach dashboard
+  }
+
+  // Send confirmation email via HubSpot workflow when account needs verification
+  if (!confirmed) {
+    try {
+      const admin = createAdminClient()
+      const { data: linkData } = await admin.auth.admin.generateLink({
+        type: 'magiclink',
+        email,
+        options: { redirectTo: `${origin}/dashboard` },
+      })
+      if (linkData?.properties?.hashed_token) {
+        const confirmLink = `${origin}/auth/confirm?token_hash=${linkData.properties.hashed_token}&type=magiclink`
+        await hubspotFetch(`/crm/v3/objects/contacts/${contact.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ properties: { portal_email_confirmation: confirmLink } }),
+        })
+      }
+    } catch (err) {
+      console.error('[signup] confirmation email failed:', err)
+    }
   }
 
   return NextResponse.json({ success: true, confirmed })

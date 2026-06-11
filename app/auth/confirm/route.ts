@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
-      type: type as 'magiclink' | 'email' | 'recovery',
+      type: type as 'signup' | 'magiclink' | 'email' | 'recovery',
     })
     if (!error) {
       const destination = type === 'recovery' ? '/auth/set-password' : next
