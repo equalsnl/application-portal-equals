@@ -76,8 +76,9 @@ export async function POST(req: Request) {
     confirmed = false
   }
 
-  // 4. Store contact ID in Supabase profiles (upsert — handles re-signups)
-  const { error: profileError } = await supabase
+  // 4. Store contact ID in Supabase profiles — use admin client to bypass RLS
+  //    since there is no active user session at signup time.
+  const { error: profileError } = await admin
     .from('profiles')
     .upsert({ id: userId, hubspot_contact_id: contact.id, email }, { onConflict: 'id' })
 
