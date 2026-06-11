@@ -42,37 +42,38 @@ export async function POST(req: Request) {
     await createDeal(contact.id, programConfig, contactName)
   }
 
+  const admin = createAdminClient()
   const supabase = createClient()
   const origin = new URL(req.url).origin
 
-  // 3. Create Supabase account (or sign in if account already exists)
+  // 3. Create Supabase account via admin API — does NOT trigger Supabase's own email,
+  //    so confirmation is handled exclusively via the HubSpot workflow below.
   let userId: string
-  let confirmed = false // true when a session is immediately active (no email confirmation needed)
+  let confirmed = false
 
-  const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+  const { data: createData, error: createError } = await admin.auth.admin.createUser({
     email,
     password,
-    options: {
-      emailRedirectTo: `${origin}/auth/confirm`,
-    },
+    email_confirm: false,
   })
 
-  if (signUpError) {
-    if (signUpError.message.toLowerCase().includes('already registered')) {
+  if (createError) {
+    if (createError.message.toLowerCase().includes('already registered') || createError.message.toLowerCase().includes('already exists')) {
+      // Existing confirmed account — sign them in directly
       const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({ email, password })
       if (signInError || !signInData.user) {
         return NextResponse.json({ error: 'account already exists — check your password.' }, { status: 400 })
       }
       userId = signInData.user.id
-      confirmed = true // signing in always produces an active session
+      confirmed = true
     } else {
-      return NextResponse.json({ error: signUpError.message }, { status: 500 })
+      return NextResponse.json({ error: createError.message }, { status: 500 })
     }
-  } else if (!signUpData.user) {
+  } else if (!createData.user) {
     return NextResponse.json({ error: 'failed to create account — please try again.' }, { status: 500 })
   } else {
-    userId = signUpData.user.id
-    confirmed = !!signUpData.session // null session = email confirmation required
+    userId = createData.user.id
+    confirmed = false
   }
 
   // 4. Store contact ID in Supabase profiles (upsert — handles re-signups)
