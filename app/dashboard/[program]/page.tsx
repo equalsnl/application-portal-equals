@@ -7,7 +7,6 @@ import { getFormFields, isFieldEditable } from '@/lib/hubspot/forms'
 import { isFieldVisible } from '@/lib/hubspot/field-visibility'
 import { hasContactSubmittedForm } from '@/lib/hubspot/contacts'
 import { getProgramConfig } from '@/lib/config/programs'
-import { getStageDisplay } from '@/lib/hubspot/stage-map'
 import { resolveHubspotContactId } from '@/lib/supabase/resolve-profile'
 import { NextStepBanner } from '@/components/dashboard/NextStepBanner'
 import { ApplicationTimeline } from '@/components/dashboard/ApplicationTimeline'
@@ -17,7 +16,6 @@ import type { ProgramSlug, StageDisplay } from '@/lib/types'
 
 interface Props {
   params: { program: string }
-  searchParams: { stage?: string }
 }
 
 const INCOMPLETE_STAGE_EN: StageDisplay = {
@@ -32,7 +30,7 @@ const INCOMPLETE_STAGE_NL: StageDisplay = {
   matchPercent: 0,
 }
 
-export default async function ApplicationDetailPage({ params, searchParams }: Props) {
+export default async function ApplicationDetailPage({ params }: Props) {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -47,21 +45,15 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   const contactId = await resolveHubspotContactId(supabase, user.id, user.email ?? '')
   if (!contactId) redirect('/dashboard')
 
-  // Stage preview — restricted to internal/test accounts
-  const PREVIEW_EMAILS = new Set(['isaura@equals.nl', 'isaurraac@gmail.com', 'isauraalexandra@hotmail.com'])
-  const canPreview = PREVIEW_EMAILS.has(user.email ?? '')
-  const previewStageId = canPreview ? (searchParams.stage ?? null) : null
-  const previewStage = previewStageId ? getStageDisplay(previewStageId) : null
-
   const deals = await getDealsForContact(contactId)
   const deal = deals.find((d) => d.program === params.program)
-  if (!deal && !previewStage) redirect('/dashboard')
+  if (!deal) redirect('/dashboard')
 
   const lang = programConfig.language
   const isNl = lang === 'nl'
-  const isDenied = previewStage ? !!previewStage.denied : !!deal!.stageDisplay.denied
+  const isDenied = !!deal.stageDisplay.denied
 
-  const rawStageDisplay = previewStage ?? deal!.stageDisplay
+  const rawStageDisplay = deal.stageDisplay
   const stageDisplay = {
     ...rawStageDisplay,
     nextAction: rawStageDisplay.nextAction.replace('{programName}', programConfig.name.toLowerCase()),
@@ -70,12 +62,10 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
   // Determine form submission status using HubSpot's form submission history.
   // This is the only reliable signal — field values are shared across forms and
   // cannot distinguish which specific form a contact has submitted.
-  let hasSubmittedForm = previewStage ? !previewStage.denied : false
+  let hasSubmittedForm = false
   let isProfileIncomplete = false
   try {
-    if (!previewStage) {
-      hasSubmittedForm = await hasContactSubmittedForm(contactId, programConfig.hubspotFormId)
-    }
+    hasSubmittedForm = await hasContactSubmittedForm(contactId, programConfig.hubspotFormId)
     if (hasSubmittedForm && !isDenied) {
       const formFields = await getFormFields(programConfig.hubspotFormId)
       if (formFields.length > 0) {
@@ -118,13 +108,6 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
         {programConfig.name.toLowerCase()}.
       </h1>
 
-      {previewStage && (
-        <div style={{ background: '#FFF3CD', border: '1px solid #FFC107', borderRadius: 4, padding: '10px 16px', marginBottom: 24, fontSize: 13, color: '#856404', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span>⚠️</span>
-          <span><strong>preview mode</strong> — showing stage: <code style={{ background: 'rgba(0,0,0,0.08)', padding: '1px 5px', borderRadius: 3 }}>{previewStageId}</code> ({previewStage.label}). only visible to authorised accounts.</span>
-        </div>
-      )}
-
       {isDenied ? (
         <DenialView
           currentProgram={params.program as ProgramSlug}
@@ -164,7 +147,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
             </Link>
           )}
 
-          <NextStepBanner deal={{ ...deal!, stageDisplay: activeStage }} lang={lang} />
+          <NextStepBanner deal={{ ...deal, stageDisplay: activeStage }} lang={lang} />
 
           {hasSubmittedForm ? (
             <div className="dash-grid-2col">
@@ -173,9 +156,9 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
                   {isNl ? 'jouw voortgang' : 'your progress'}
                 </span>
                 <ApplicationTimeline
-                  stageId={deal!.stageId}
+                  stageId={deal.stageId}
                   lang={lang}
-                  stageHistory={deal!.stageHistory}
+                  stageHistory={deal.stageHistory}
                 />
               </div>
 
@@ -210,7 +193,7 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
                     </div>
                   </div>
 
-                  {(stageDisplay.hasScreeningCall || stageDisplay.hasBooking || (deal!.brainsFirstUrl && !isDenied)) && (
+                  {(stageDisplay.hasScreeningCall || stageDisplay.hasBooking || (deal.brainsFirstUrl && !isDenied)) && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20, paddingTop: 20, borderTop: '1px solid #E7E3D8' }}>
                       {stageDisplay.hasScreeningCall && programConfig.screeningCallUrl && (
                         <Link
@@ -238,9 +221,9 @@ export default async function ApplicationDetailPage({ params, searchParams }: Pr
                           {isNl ? 'plan je intake →' : 'book your intake →'}
                         </Link>
                       )}
-                      {deal!.brainsFirstUrl && !isDenied && (
+                      {deal.brainsFirstUrl && !isDenied && (
                         <a
-                          href={deal!.brainsFirstUrl}
+                          href={deal.brainsFirstUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           style={{
