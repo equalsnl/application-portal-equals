@@ -209,7 +209,7 @@ function SectionView({
         {section.title.toLowerCase()}
       </h2>
 
-      {section.audioUrl && <AudioPlayer url={section.audioUrl} />}
+      {section.audioUrl && <AudioPlayer key={section.audioUrl} url={section.audioUrl} />}
       {section.context && (
         <p style={{ fontSize: 14, fontStyle: 'italic', color: 'var(--eq-blue)', opacity: 0.8, marginBottom: 28, lineHeight: 1.6 }}>
           {section.context}
