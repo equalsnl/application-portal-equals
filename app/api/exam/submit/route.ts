@@ -10,7 +10,7 @@ import { uploadExamPDF } from '@/lib/hubspot/files'
 import type { ExamAnswers } from '@/lib/exam/types'
 
 // Programs that use the language intake exam
-const EXAM_PROGRAM_SLUGS = new Set(['dutch-it', 'engineering', 'childcare'])
+const EXAM_PROGRAM_SLUGS = new Set(['dutch-it', 'engineering', 'childcare', 'healthcare'])
 
 interface SubmitBody {
   answers: ExamAnswers

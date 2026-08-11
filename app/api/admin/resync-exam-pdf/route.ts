@@ -9,7 +9,7 @@ import { uploadExamPDF } from '@/lib/hubspot/files'
 import type { ExamResult } from '@/lib/exam/types'
 import type { ExamAnswers } from '@/lib/exam/types'
 
-const EXAM_PROGRAM_SLUGS = new Set(['dutch-it', 'engineering', 'childcare'])
+const EXAM_PROGRAM_SLUGS = new Set(['dutch-it', 'engineering', 'childcare', 'healthcare'])
 
 // Simple secret guard — set ADMIN_SECRET in Vercel env vars
 const ADMIN_SECRET = process.env.ADMIN_SECRET
