@@ -143,7 +143,7 @@ export function ProfileForm({
         <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.5, marginBottom: 20 }}>
           {isNl
             ? <>om je e-mailadres te wijzigen, neem contact op met <a href="mailto:equalsintech@equals.nl" style={{ color: 'var(--eq-blue)' }}>equalsintech@equals.nl</a></>
-            : <>to update your email address, reach out to <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>admissions@equals.nl</a></>}
+            : <>to update your email address, reach out to <a href="mailto:dutch@equals.nl" style={{ color: 'var(--eq-blue)' }}>dutch@equals.nl</a></>}
         </p>
       )}
 

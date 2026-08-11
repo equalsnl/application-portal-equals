@@ -4,6 +4,7 @@ import type React from 'react'
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { getContactEmail } from '@/lib/config/contact'
 
 interface Props {
   firstName: string
@@ -56,19 +57,11 @@ const IconClose = () => (
   </svg>
 )
 
-const CONTACT_EMAIL: Record<string, string> = {
-  'equals-in-tech': 'equalsintech@equals.nl',
-  'dutch-it':       'dutch@equals.nl',
-  'engineering':    'dutch@equals.nl',
-  'childcare':      'dutch@equals.nl',
-  'healthcare':     'dutch@equals.nl',
-}
-
 const NL_PROGRAMS = new Set(['equals-in-tech'])
 
 export function DashboardSidebar({ firstName: _firstName, programSlug, showExam, isMultiApp = false }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const contactEmail = programSlug ? (CONTACT_EMAIL[programSlug] ?? 'dutch@equals.nl') : 'dutch@equals.nl'
+  const contactEmail = getContactEmail(programSlug)
   const pathname = usePathname()
   const isNl = programSlug ? NL_PROGRAMS.has(programSlug) : false
 

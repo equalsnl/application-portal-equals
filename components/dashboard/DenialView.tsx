@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { ProgramSlug } from '@/lib/types'
+import { getContactEmail } from '@/lib/config/contact'
 
 interface Props {
   currentProgram: ProgramSlug
@@ -18,6 +19,7 @@ export function DenialView({ currentProgram, programName }: Props) {
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const isNl = NL_PROGRAMS.has(currentProgram)
+  const contactEmail = getContactEmail(currentProgram)
 
   async function handleDelete() {
     setDeleting(true)
@@ -27,8 +29,8 @@ export function DenialView({ currentProgram, programName }: Props) {
       setDeleting(false)
       setDeleteError(
         isNl
-          ? 'er is iets misgegaan — probeer het opnieuw of neem contact op met admissions@equals.nl.'
-          : 'something went wrong — please try again or contact admissions@equals.nl.'
+          ? `er is iets misgegaan — probeer het opnieuw of neem contact op met ${contactEmail}.`
+          : `something went wrong — please try again or contact ${contactEmail}.`
       )
       return
     }

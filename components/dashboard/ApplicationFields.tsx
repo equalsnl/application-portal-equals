@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { FormField } from '@/lib/hubspot/forms'
 import { isFieldEditable } from '@/lib/hubspot/forms'
 import { isFieldVisible } from '@/lib/hubspot/field-visibility'
+import { getContactEmail } from '@/lib/config/contact'
 
 interface Props {
   contactId: string
@@ -122,6 +123,7 @@ function getDisplayValue(field: FormField, value: string): string {
 }
 
 export function ApplicationFields({ contactId, fields, values, programSlug = '' }: Props) {
+  const contactEmail = getContactEmail(programSlug)
   const [editing, setEditing] = useState(false)
   const [savedValues, setSavedValues] = useState<Record<string, string>>(
     Object.fromEntries(fields.map((f) => [f.name, values[f.name] ?? '']))
@@ -248,8 +250,8 @@ export function ApplicationFields({ contactId, fields, values, programSlug = '' 
       {editing && visibleFields.some((f) => !isFieldEditable(f, savedValues[f.name] ?? '')) && (
         <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.5, marginBottom: 20 }}>
           some fields cannot be changed here — reach out to{' '}
-          <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>
-            admissions@equals.nl
+          <a href={`mailto:${contactEmail}`} style={{ color: 'var(--eq-blue)' }}>
+            {contactEmail}
           </a>{' '}
           if you need to update them.
         </p>
@@ -313,8 +315,8 @@ export function ApplicationFields({ contactId, fields, values, programSlug = '' 
       ) : (
         <p style={{ fontSize: 12, color: 'var(--eq-blue)', opacity: 0.5 }}>
           need to update something?{' '}
-          <a href="mailto:admissions@equals.nl" style={{ color: 'var(--eq-blue)' }}>
-            contact admissions
+          <a href={`mailto:${contactEmail}`} style={{ color: 'var(--eq-blue)' }}>
+            contact us
           </a>
         </p>
       )}
