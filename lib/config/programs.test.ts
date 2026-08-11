@@ -13,7 +13,7 @@ describe('getProgramConfig', () => {
     expect(() => getProgramConfig('unknown-program' as any)).toThrow()
   })
 
-  it('has all four programmes defined', () => {
-    expect(PROGRAMS).toHaveLength(4)
+  it('has all five programmes defined', () => {
+    expect(PROGRAMS).toHaveLength(5)
   })
 })
